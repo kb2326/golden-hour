@@ -19,7 +19,7 @@ None of these is shown deployed by a bank, NPCI or a UPI app.
 - **Tamil / Kannada / Malayalam**: Ruko is English/Hindi only.
 - **In-app instead of an outbound call**: digital-arrest victims are kept on the scammer's call for hours, so an outbound bank call may not even get through, and it can be spoofed (Ruko needed a code word to fix that).
 - **Measured evals**: nobody publishes precision/recall or the false-alarm rate on normal payments.
-- **After the scam (recovery)**: a quick search found **no AI agent** that helps a victim in the first hour: pull the UTRs, read screenshots, pre-fill the 1930/NCRP complaint and the bank dispute, explain RBI's ₹25,000 compensation (from 1 Jan 2027) and track status. Only guides and wikis exist.
+- **After the scam (recovery)**: (**wrong, see the update at the end**) a quick search found **no AI agent** that helps a victim in the first hour: pull the UTRs, read screenshots, pre-fill the 1930/NCRP complaint and the bank dispute, explain RBI's ₹25,000 compensation (from 1 Jan 2027) and track status. Only guides and wikis exist.
 
 ## Source research
 - Ranked statements: `C:\Users\karth\Desktop\resume-latex\reports\Paytm hackathon open idea gaps.md`

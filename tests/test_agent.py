@@ -1,4 +1,6 @@
 """The case agent. FakeAI plays the model, so these prove what code allows, whatever the model asks for."""
+import random
+
 import pytest
 
 from golden_hour import agent, mockcase
@@ -18,7 +20,7 @@ def case(outcome="refused", sender="bank", policy=COVER, frozen=True):
 
 
 def play(c, *names):
-    ai = FakeAI(actions=[(n, {"why": "Checking this for you."}) for n in names])
+    ai = FakeAI(actions=[(n, {}) for n in names])
     while c.follow.state == "working":
         agent.step(c, ai, NOW)
     return ai
@@ -28,7 +30,7 @@ def kinds(c):
     return [p.kind for p in c.follow.proposals]
 
 
-FULL = ("check_frozen_money", "get_claim_status", "attach_letter_to_claim", "prepare_refund_request", "finish")
+FULL = ("check_frozen_money", "get_claim_status", "check_deadlines", "attach_letter_to_claim", "prepare_refund_request", "finish")
 
 
 def test_refusal_moves_the_claim_and_the_frozen_money():
@@ -59,15 +61,44 @@ def test_a_step_cannot_be_repeated():
     assert "get_claim_status" not in ai.offered[1]
 
 
-def test_cannot_finish_before_every_route_is_checked():
+def test_finish_is_not_offered_while_something_is_open():
     c = case()
-    play(c, "get_claim_status", "attach_letter_to_claim", "finish", "check_frozen_money", "prepare_refund_request", "finish")
-    assert kinds(c) == ["attach_to_claim", "refund_request"]
+    ai = play(c, "get_claim_status", "attach_letter_to_claim", "finish", "check_deadlines", "check_frozen_money", "prepare_refund_request", "finish")
+    assert kinds(c) == ["attach_to_claim", "refund_request"] and c.follow.note == ""
+    assert ["finish" in o for o in ai.offered] == [False] * 6 + [True]
 
 
-def test_code_finishes_the_check_if_the_model_gives_up():
+def test_it_must_look_before_it_prepares():
     c = case()
-    play(c, "finish", "finish")
+    ai = play(c, "check_frozen_money", "get_claim_status", "check_deadlines")
+    assert set(ai.offered[0]) == {"check_frozen_money", "get_claim_status", "check_deadlines"}
+    assert "prepare_refund_request" in ai.offered[1] and "attach_letter_to_claim" not in ai.offered[1]
+    c = case()
+    play(c, "prepare_refund_request", "check_frozen_money", "prepare_refund_request")  # too early, then allowed
+    assert [s.ok for s in c.follow.steps if s.tool == "prepare_refund_request"] == [False, True]
+
+
+@pytest.mark.parametrize("policy", [COVER, None])
+@pytest.mark.parametrize("frozen", [True, False])
+def test_any_order_of_choices_prepares_every_open_route(policy, frozen):
+    """The model may pick badly. Whatever it picks, no open route is left out."""
+    for seed in range(60):
+        c, rng = case(policy=policy, frozen=frozen), random.Random(seed)
+
+        class Random(FakeAI):
+            def pick_step(self, messages, tools):
+                return rng.choice(tools)["function"]["name"], {}
+        ai = Random()
+        while c.follow.state == "working":
+            agent.step(c, ai, NOW)
+        got = set(kinds(c))
+        assert c.follow.note == "" and got, seed
+        assert ("refund_request" in got) is frozen and ("attach_to_claim" in got) is bool(policy)
+
+
+def test_a_person_is_asked_for_if_the_model_keeps_giving_up():
+    c = case()
+    play(c)
     assert c.follow.state == "done" and "person" in c.follow.note.lower() and kinds(c) == []
 
 
@@ -82,8 +113,9 @@ def test_loop_always_ends():
     (case("accepted"), "attach_letter_to_claim"), (case("accepted"), "prepare_ombudsman_complaint"),
     (case(sender="other"), "attach_letter_to_claim")])
 def test_code_refuses_a_step_the_facts_do_not_support(c, tool):
-    play(c, tool, "check_frozen_money", "get_claim_status", "finish", "finish")
-    assert c.follow.steps[0].ok is False and tool.split("_")[-1] not in " ".join(kinds(c))
+    play(c, "check_frozen_money", "get_claim_status", "check_deadlines", tool)
+    step = [s for s in c.follow.steps if s.tool == tool][0]
+    assert step.ok is False and tool.split("_")[-1] not in " ".join(kinds(c))
 
 
 def test_without_insurance_the_ombudsman_route_is_there():
@@ -96,7 +128,7 @@ def test_without_insurance_the_ombudsman_route_is_there():
 
 def test_deadline_comes_from_code():
     c = case()
-    play(c, "check_deadlines", "set_reminder", *FULL)
+    play(c, "check_deadlines", "set_reminder", *FULL[:2], *FULL[3:])
     assert c.follow.reminders[0].due_at.date() == at(2027, 4, 5).date()  # day 20 is 5 Jan; 90 days later
 
 
@@ -106,14 +138,6 @@ def test_model_never_sees_letter_text_or_numbers():
     ai = play(c, *FULL)
     sent = str(ai.messages)
     assert "IGNORE" not in sent and "99999" not in sent and "12,000" not in sent and "635099887766" not in sent
-
-
-def test_reason_with_a_number_or_promise_is_dropped():
-    c = case()
-    ai = FakeAI(actions=[("check_frozen_money", {"why": "You will get 5000 back."}), ("get_claim_status", {"why": "Looking at your claim."})])
-    agent.step(c, ai, NOW)
-    agent.step(c, ai, NOW)
-    assert [s.why for s in c.follow.steps] == ["", "Looking at your claim."]
 
 
 def test_a_second_letter_keeps_earlier_papers():

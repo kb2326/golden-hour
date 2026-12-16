@@ -229,7 +229,8 @@ None of these go to the police.
 
 | Pattern | What it means here | Why |
 |---|---|---|
-| **Workflow, not agent** (prompt chaining with checks between steps) | Code runs fixed steps in a fixed order. AI fills in one step at a time; code checks each result before the next step. | Our steps never change order. Fixed steps are easier to test and explain than an AI that picks its own next action. |
+| **Workflow for the first filing, agent for what follows** (updated 16 Dec, 21:40) | The agent in `golden_hour/agent.py` handles replies, because what comes back and in what order cannot be fixed in advance. Code limits its choices. | Replies differ from case to case. |
+| **Workflow** (prompt chaining with checks between steps), first filing only | Code runs fixed steps in a fixed order. AI fills in one step at a time; code checks each result before the next step. | Our steps never change order. Fixed steps are easier to test and explain than an AI that picks its own next action. |
 | **Claims intake (FNOL) pipeline** | capture → extract → validate → rules → human review → submit → track | This is the common shape of insurance claim intake: AI reads, rules and people decide. |
 | **Ports and adapters** | The core knows four small interfaces (hear, understand, read a screenshot, write). Sarvam sits behind them; tests use fakes. | A provider can be swapped or faked without touching the core. |
 | **Modular monolith** | One FastAPI app with clearly separated modules. | One thing to run and deploy. Separate services would add work and no value at this size. |

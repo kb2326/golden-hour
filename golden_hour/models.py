@@ -112,9 +112,9 @@ class Letter(BaseModel):
 
 class AgentStep(BaseModel):
     tool: str
-    why: str = ""      # the AI's reason, shown to the user
     result: str = ""   # what the AI is told: no amounts, no IDs, no letter text
     shown: str = ""    # what the user sees: written by code, may hold amounts
+    ran: bool = False  # false when the AI asked for a step that was not on offer
     ok: bool = True
 
 

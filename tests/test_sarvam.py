@@ -158,3 +158,10 @@ def test_letter_outcome_must_be_on_the_list():
     ai, _ = sarvam(lambda r: chat('{"sender": "bank", "outcome": "approved_by_me", "quote": ""}'))
     with pytest.raises(ProviderError):
         ai.read_letter("x")
+
+
+def test_out_of_credit_sends_the_user_to_1930_not_to_retry():
+    ai, _ = sarvam(lambda r: httpx.Response(402, json={"error": {"message": "No credits available.", "code": "insufficient_quota_error"}}))
+    with pytest.raises(ProviderError) as e:
+        ai.read_story("x")
+    assert "1930" in e.value.user_message and "try again" not in e.value.user_message.lower()

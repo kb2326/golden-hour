@@ -146,7 +146,7 @@ def test_mask():
 def test_agent_flow_over_http():
     ai = FakeAI(evidence=shots() + [Evidence(id="", doc_type="notice", raw_text="We regret that the bank cannot refund the amount.")],
                 letter=Letter(sender="bank", outcome="refused", quote="cannot refund the amount"),
-                actions=[(n, {"why": "Checking."}) for n in ("check_frozen_money", "get_claim_status", "attach_letter_to_claim", "prepare_refund_request", "finish")])
+                actions=[(n, {}) for n in ("check_frozen_money", "get_claim_status", "check_deadlines", "attach_letter_to_claim", "prepare_refund_request", "finish")])
     c, store, cid = client(ai)
     letter = lambda: c.post(f"/api/cases/{cid}/letter", files={"file": ("l.png", PNG)})
     assert letter().status_code == 409  # no papers yet

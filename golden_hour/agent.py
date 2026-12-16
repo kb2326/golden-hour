@@ -1,27 +1,24 @@
 """The case agent: after a reply arrives, the AI picks the next step and code decides whether it is allowed.
 
-The AI only chooses a tool. It never sees letter text, amounts or IDs, it cannot repeat a step, it cannot finish
-while a route is unchecked, and it has no tool that sends anything. Each step is saved, so a stop loses nothing.
+The AI only chooses a tool. It never sees letter text, amounts or IDs. It must look before it prepares, it cannot
+repeat a step or finish while a route is open, and it has no tool that sends anything. Each step is saved, so a stop
+loses nothing.
 """
-import re
 from datetime import datetime, timedelta
 
-from . import guard, mockcase
+from . import mockcase
 from .drafts import SCAM_NAMES, source_label
 from .models import AgentStep, CaseFile, FollowUp, Letter, Proposal, Reminder
 from .money import inr, when
 from .ports import AI
 from .rules import engine
 
-MAX_STEPS = 10
-LANGUAGES = {"ta": "Tamil", "hi": "Hindi", "en": "English"}
-PROMISE = re.compile(r"\b(guarantee\w*|will (?:get|receive|be refunded|be paid))\b", re.I)
+MAX_STEPS = 12
 PROMPT = """You are the case agent for a UPI fraud victim in India. A reply has just arrived.
 Work out what to do next, using one tool at a time. The aim is to move every open way of getting money back, and to leave no deadline unwatched.
 - Look before you act. Check the frozen money and the insurance claim before you prepare anything.
 - Prepare only what the results support. If a tool says no, choose something else.
 - You cannot send anything. What you prepare waits for the user's approval.
-- why: one short, plain, kind sentence telling the user why you are doing this, in {language}. No numbers, names, dates or promises.
 - When nothing useful is left, call finish."""
 
 TOOLS = {
@@ -35,10 +32,13 @@ TOOLS = {
     "finish": "Nothing useful is left to do for this reply",
 }
 
+# Look before you act: a step is offered only after the check it depends on.
+AFTER = {"attach_letter_to_claim": "get_claim_status", "prepare_refund_request": "check_frozen_money",
+         "prepare_ombudsman_complaint": "check_deadlines", "set_reminder": "check_deadlines"}
+
 
 def _schema(name: str) -> dict:
-    return {"type": "function", "function": {"name": name, "description": TOOLS[name], "parameters": {
-        "type": "object", "properties": {"why": {"type": "string", "description": "One short sentence for the user. No numbers."}}, "required": ["why"]}}}
+    return {"type": "function", "function": {"name": name, "description": TOOLS[name], "parameters": {"type": "object", "properties": {}}}}
 
 
 def read_letter(ai: AI, text: str) -> Letter:
@@ -151,57 +151,60 @@ RUN = {"check_frozen_money": _frozen, "get_claim_status": _claim, "check_deadlin
        "prepare_refund_request": _refund, "prepare_ombudsman_complaint": _ombudsman, "set_reminder": _remind}
 
 
+def _ran(case: CaseFile) -> set[str]:
+    return {s.tool for s in case.follow.steps if s.ran}
+
+
 def _unfinished(case: CaseFile) -> str | None:
     """Code's own checklist. The AI may not stop while one of these is open."""
-    used = {s.tool for s in case.follow.steps if s.tool != "finish"}
-    if "check_frozen_money" not in used:
+    ran = _ran(case)
+    if "check_frozen_money" not in ran:
         return "the frozen money has not been checked"
-    if "get_claim_status" not in used:
+    if "get_claim_status" not in ran:
         return "the insurance claim has not been checked"
+    if "check_deadlines" not in ran:
+        return "the deadlines have not been checked"
     if mockcase.held(case) and not _has(case, "refund_request"):
         return "money is on hold but no request to return it is prepared"
     if _refused(case) and mockcase.claim_waiting_for(case) == "bank_refusal" and not _has(case, "attach_to_claim"):
         return "the insurer is waiting for this letter"
+    if _refused(case) and not case.follow.proposals:
+        return "the bank refused and no next step is prepared"
     return None
 
 
-def _reason(args: dict) -> str:
-    why = str(args.get("why") or "").strip()
-    return "" if len(why) > 220 or guard.violations(why, set()) or PROMISE.search(why) else why
+def _offered(case: CaseFile) -> list[str]:
+    ran = _ran(case)
+    out = [n for n in TOOLS if n != "finish" and n not in ran and (n not in AFTER or AFTER[n] in ran)]
+    return out if _unfinished(case) else [*out, "finish"]
 
 
-def _messages(case: CaseFile, language: str) -> list[dict]:
+def _messages(case: CaseFile) -> list[dict]:
     """Rebuilt from the saved case each time, so the agent can stop and resume."""
     f = case.follow
     newest = f.letters[-1]
-    out = [{"role": "system", "content": PROMPT.format(language=LANGUAGES.get(language, "English"))},
+    out = [{"role": "system", "content": PROMPT},
            {"role": "user", "content": f"A reply arrived. From: {newest.sender}. Meaning: {newest.outcome}."}]
     for i, s in enumerate(f.steps):
-        call = {"id": f"call_{i}", "type": "function", "function": {"name": s.tool, "arguments": '{"why": ""}'}}
+        call = {"id": f"call_{i}", "type": "function", "function": {"name": s.tool, "arguments": "{}"}}
         out += [{"role": "assistant", "content": "", "tool_calls": [call]}, {"role": "tool", "tool_call_id": call["id"], "content": s.result}]
     return out
 
 
-def step(case: CaseFile, ai: AI, now: datetime, language: str = "en") -> None:
+def step(case: CaseFile, ai: AI, now: datetime) -> None:
     """Run exactly one step and save its result in the case."""
     f = case.follow
     if f is None or f.state != "working":
         return
-    used = {s.tool for s in f.steps}
-    offered = [n for n in TOOLS if n == "finish" or n not in used]
-    name, args = ai.pick_step(_messages(case, language), [_schema(n) for n in offered])
-    if name == "finish":
-        missing = _unfinished(case)
-        if missing and "finish" not in used:
-            f.steps.append(AgentStep(tool="finish", ok=False, result=f"Not finished: {missing}.",
-                                     shown="Our own check found something still open, so the agent carried on."))
-            return
-        return _stop(case, missing)
-    if name not in offered:
-        f.steps.append(AgentStep(tool=name[:40], ok=False, result="Not possible: choose one of the tools that are offered."))
-    else:
+    offered = _offered(case)
+    name, _ = ai.pick_step(_messages(case), [_schema(n) for n in offered])
+    if name == "finish" and name in offered:
+        return _stop(case, None)
+    if name in offered:
         ok, result, shown = RUN[name](case, now)
-        f.steps.append(AgentStep(tool=name, why=_reason(args), ok=ok, result=result, shown=shown))
+        f.steps.append(AgentStep(tool=name, ran=True, ok=ok, result=result, shown=shown))
+    else:  # not one of the choices: nothing runs, and the AI is told what is still open
+        f.steps.append(AgentStep(tool=name[:40], ok=False, result=f"Not possible now. Still open: {_unfinished(case) or 'nothing'}."))
     if len(f.steps) >= MAX_STEPS:
         _stop(case, _unfinished(case))
 

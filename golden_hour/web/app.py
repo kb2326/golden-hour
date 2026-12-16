@@ -147,10 +147,10 @@ def create_app(ai: AI | None = None, store: Store | None = None, load=mockpay.lo
         return case
 
     @app.post("/api/cases/{case_id}/agent/step")
-    def agent_step(case_id: str, lang: str = "en") -> CaseFile:
+    def agent_step(case_id: str) -> CaseFile:
         case = need(case_id)
         before = len(case.follow.steps) if case.follow else 0
-        agent.step(case, ai, money.now(), lang)
+        agent.step(case, ai, money.now())
         with store.lock:
             now = store.get(case_id)
             if now.follow is None or len(now.follow.steps) != before or len(now.follow.letters) != len(case.follow.letters):

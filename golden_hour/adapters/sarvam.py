@@ -112,6 +112,8 @@ class Sarvam:
             return fn()
         except ApiError as e:
             log.warning("sarvam %s failed: status %s", what, e.status_code)
+            if e.status_code == 402:  # our account is out of credit, so trying again cannot help
+                raise ProviderError("The AI helper is not available right now. Do not wait for it: call 1930 and your bank now.") from None
             raise ProviderError(f"Could not {what} right now. Please try again.") from None
         except httpx.HTTPError as e:
             log.warning("sarvam %s failed: %s", what, type(e).__name__)
