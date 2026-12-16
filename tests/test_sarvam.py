@@ -138,3 +138,23 @@ def test_names_read_from_a_screenshot_are_cleaned():
 @pytest.mark.parametrize("text,value", [("Anbu Stores", "Anbu Stores"), ("அன்பு ஸ்டோர்ஸ்", "அன்பு ஸ்டோர்ஸ்"), ("M/s. Ravi & Co", "M/s. Ravi & Co"), ("", None), (None, None)])
 def test_normal_names_are_kept(text, value):
     assert parse.name(text) == value
+
+
+def test_pick_step_returns_the_tool_and_survives_bad_arguments():
+    def reply(args):
+        return httpx.Response(200, json={"id": "x", "object": "chat.completion", "created": 1, "model": "sarvam-105b", "choices": [
+            {"index": 0, "finish_reason": "tool_calls", "message": {"role": "assistant", "content": None, "tool_calls": [
+                {"id": "a", "type": "function", "function": {"name": "get_claim_status", "arguments": args}}]}}]})
+    ai, seen = sarvam(lambda r: reply('{"why": "Checking."}'))
+    assert ai.pick_step([{"role": "user", "content": "x"}], []) == ("get_claim_status", {"why": "Checking."})
+    assert json.loads(seen[0].content)["tool_choice"] == "required"
+    ai, _ = sarvam(lambda r: reply("not json"))
+    assert ai.pick_step([{"role": "user", "content": "x"}], []) == ("get_claim_status", {})
+
+
+def test_letter_outcome_must_be_on_the_list():
+    ai, _ = sarvam(lambda r: chat('{"sender": "bank", "outcome": "refused", "quote": "cannot refund"}'))
+    assert ai.read_letter("We cannot refund").outcome == "refused"
+    ai, _ = sarvam(lambda r: chat('{"sender": "bank", "outcome": "approved_by_me", "quote": ""}'))
+    with pytest.raises(ProviderError):
+        ai.read_letter("x")

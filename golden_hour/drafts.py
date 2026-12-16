@@ -126,7 +126,11 @@ def build(case: CaseFile, narrative: str | None) -> list[Draft]:
         "ncrp": (f"Category: Online financial fraud (UPI)\nType: {scam}\n{total}\n\nWhat happened:\n{story}\n\n"
                  f"Payments:\n{pays}\n\nSuspect details (as given by the user):\n{suspects}",
                  ["Already called 1930? Continue with that 14-digit number. Do not start a second complaint.",
-                  "Log in with your own email and mobile number", "Attach the screenshots and bank statement", "Save the acknowledgement number"], used_template),
+                  "Log in with your own email and mobile number", "Attach the screenshots and bank statement", "Save the acknowledgement number",
+                  "Some money may be frozen in time. Check later, free, at mrm-ncrp.mha.gov.in. Getting it back needs your own request."], used_template),
+        "upi_app": (f"I was cheated into making these UPI payments. Please register a fraud complaint for each one.\n{total}\n\nPayments:\n{pays}",
+                    ["Open each payment in the app you paid from, and choose Help or Report", "Save the complaint number for each payment",
+                     "Do not wait for the reply. Tell your bank today too."], False),
         "bank": (_bank_letter(case, total, story, pays),
                  ["Tell the bank today. " + (f"RBI's scheme needs it within {engine.RULES['rbi']['report_within_days']['value']} days." if engine.rbi_2027(case.payments)
                   else f"Under today's RBI rule your protection can shrink after {engine.RULES['rbi_until_2026']['report_within_working_days']['value']} working days."),

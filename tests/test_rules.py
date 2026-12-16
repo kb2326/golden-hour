@@ -112,7 +112,7 @@ def test_timers():
 
 
 @pytest.mark.parametrize("kind,channels", [
-    (CaseKind.scam_loss, ["1930", "ncrp", "bank", "insurer"]), (CaseKind.near_miss, ["1930_chakshu"]),
+    (CaseKind.scam_loss, ["1930", "ncrp", "upi_app", "bank", "insurer"]), (CaseKind.near_miss, ["1930_chakshu"]),
     (CaseKind.failed_payment, ["upi_dispute"]), (CaseKind.non_delivery, ["consumer"]),
     (CaseKind.wrong_upi_id, ["bank"])])
 def test_route(kind, channels):

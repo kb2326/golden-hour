@@ -1,7 +1,7 @@
 """What the core needs from AI. Sarvam implements these; tests use fakes."""
 from typing import Protocol
 
-from .models import Evidence, StoryFacts
+from .models import Evidence, Letter, StoryFacts
 
 
 class ProviderError(Exception):
@@ -30,5 +30,15 @@ class NarrativeWriter(Protocol):
         ...
 
 
-class AI(SpeechToText, StoryReader, ScreenshotReader, NarrativeWriter, Protocol):
+class LetterReader(Protocol):
+    def read_letter(self, text: str) -> Letter: ...
+
+
+class StepPicker(Protocol):
+    def pick_step(self, messages: list[dict], tools: list[dict]) -> tuple[str, dict]:
+        """Choose one of the tools. Returns its name and arguments. It never runs anything."""
+        ...
+
+
+class AI(SpeechToText, StoryReader, ScreenshotReader, NarrativeWriter, LetterReader, StepPicker, Protocol):
     pass

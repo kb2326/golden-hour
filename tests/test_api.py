@@ -6,6 +6,7 @@ from fastapi.testclient import TestClient
 from golden_hour import mockpay, money
 from golden_hour.adapters.fakes import FakeAI
 from golden_hour.models import CaseKind
+from golden_hour.models import Evidence, Letter
 from golden_hour.store import Store, mask
 from golden_hour.web.app import create_app
 from tests.helpers import facts, shot
@@ -38,9 +39,9 @@ def test_full_loss_flow():
     add(c, cid, 2)
     case = c.post(f"/api/cases/{cid}/analyse", json=STORY).json()
     assert case["total_paise"] == 12_000_00 and case["cover"]["limit_paise"] == 10_000_00
-    assert [d["status"] for d in case["drafts"]] == ["draft"] * 4 and case["rbi"]["status"] == "not_applicable"
+    assert [d["status"] for d in case["drafts"]] == ["draft"] * 5 and case["rbi"]["status"] == "not_applicable"
     case = c.post(f"/api/cases/{cid}/drafts/1930/confirm").json()
-    assert [d["status"] for d in case["drafts"]] == ["confirmed", "draft", "draft", "draft"]
+    assert [d["status"] for d in case["drafts"]] == ["confirmed"] + ["draft"] * 4
     assert c.get(f"/api/cases/{cid}").json() == case and not case["show_cover_card"]
     text = str(store.events(cid))
     assert "635012345671" not in text and "draft confirmed by user" in text
@@ -63,9 +64,9 @@ def test_loss_without_policy_shows_card_only_after_every_step():
     add(c, cid)
     case = c.post(f"/api/cases/{cid}/analyse", json=STORY).json()
     channels = [d["channel"] for d in case["drafts"]]
-    assert channels == ["1930", "ncrp", "bank"] and not case["show_cover_card"]
+    assert channels == ["1930", "ncrp", "upi_app", "bank"] and not case["show_cover_card"]
     seen = [c.post(f"/api/cases/{cid}/drafts/{ch}/confirm").json()["show_cover_card"] for ch in channels]
-    assert seen == [False, False, True]
+    assert seen == [False, False, False, True]
 
 
 @pytest.mark.parametrize("kind", [CaseKind.failed_payment, CaseKind.non_delivery, CaseKind.wrong_upi_id])
@@ -93,7 +94,7 @@ def test_story_amount_needs_the_users_ok_and_then_counts():
     case = c.post(f"/api/cases/{cid}/analyse", json=STORY).json()
     assert case["total_paise"] == 0 and case["drafts"] == [] and case["unproven_amounts_paise"] == [88_000_00]
     case = c.post(f"/api/cases/{cid}/payments/p1/accept").json()
-    assert case["total_paise"] == 7_000_00 and len(case["drafts"]) == 4
+    assert case["total_paise"] == 7_000_00 and len(case["drafts"]) == 5
     assert c.post(f"/api/cases/{cid}/payments/p5/accept").status_code == 404
 
 
@@ -126,7 +127,7 @@ def test_ai_failures():
     c, _, cid = client(FakeAI(evidence=shots(), fail=["write_narrative"]))
     add(c, cid)
     case = c.post(f"/api/cases/{cid}/analyse", json=STORY).json()
-    assert len(case["drafts"]) == 4 and case["drafts"][1]["used_template"] and case["notices"]
+    assert len(case["drafts"]) == 5 and case["drafts"][1]["used_template"] and case["notices"]
 
 
 def test_bad_uploads_and_unknown_case():
@@ -140,3 +141,27 @@ def test_bad_uploads_and_unknown_case():
 
 def test_mask():
     assert mask("UTR 635012345671, +91 98765 43210, me@okbank") == "UTR **********71, +**********10, ***@***"
+
+
+def test_agent_flow_over_http():
+    ai = FakeAI(evidence=shots() + [Evidence(id="", doc_type="notice", raw_text="We regret that the bank cannot refund the amount.")],
+                letter=Letter(sender="bank", outcome="refused", quote="cannot refund the amount"),
+                actions=[(n, {"why": "Checking."}) for n in ("check_frozen_money", "get_claim_status", "attach_letter_to_claim", "prepare_refund_request", "finish")])
+    c, store, cid = client(ai)
+    letter = lambda: c.post(f"/api/cases/{cid}/letter", files={"file": ("l.png", PNG)})
+    assert letter().status_code == 409  # no papers yet
+    ai.evidence = shots() + ai.evidence[-1:]
+    for _ in range(2):
+        c.post(f"/api/cases/{cid}/screenshots", files={"file": ("a.png", PNG)})
+    c.post(f"/api/cases/{cid}/analyse", json=STORY)
+    case = letter().json()
+    assert case["follow"]["state"] == "working" and case["follow"]["letters"][0]["outcome"] == "refused"
+    for _ in range(12):
+        case = c.post(f"/api/cases/{cid}/agent/step").json()
+        if case["follow"]["state"] != "working":
+            break
+    assert [p["kind"] for p in case["follow"]["proposals"]] == ["attach_to_claim", "refund_request"]
+    assert c.post(f"/api/cases/{cid}/agent/attach_to_claim/yes").json()["follow"]["proposals"][0]["status"] == "approved"
+    assert c.post(f"/api/cases/{cid}/agent/attach_to_claim/yes").status_code == 404
+    assert c.post(f"/api/cases/{cid}/agent/refund_request/maybe").status_code == 422
+    assert ("agent paper approved by user", "attach_to_claim") in store.events(cid)

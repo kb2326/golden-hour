@@ -127,7 +127,7 @@ def timers(payments: list[Payment], now: datetime) -> list[Timer]:
 
 _ROUTES = {
     CaseKind.scam_loss: [("1930", "Call 1930 now"), ("ncrp", "Complaint on cybercrime.gov.in"),
-                         ("bank", "Dispute with your bank"), ("insurer", "Payment Protect claim")],
+                         ("upi_app", "Complaint in your UPI app"), ("bank", "Dispute with your bank"), ("insurer", "Payment Protect claim")],
     CaseKind.near_miss: [("1930_chakshu", "Block and report the number (1930 or Chakshu)")],
     CaseKind.failed_payment: [("upi_dispute", "Raise a UPI dispute in the app")],
     CaseKind.non_delivery: [("consumer", "Consumer grievance (1915)")],

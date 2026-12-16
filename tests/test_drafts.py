@@ -10,7 +10,7 @@ def case(**kw):
 
 def test_every_draft_has_total_and_utrs():
     out = drafts.build(case(), None)
-    assert [d.channel for d in out] == ["1930", "ncrp", "bank", "insurer"]
+    assert [d.channel for d in out] == ["1930", "ncrp", "upi_app", "bank", "insurer"]
     for d in out:
         assert "₹12,000" in d.body and "612345678901" in d.body and "999988887777" in d.body
         assert "from screenshot, not in Paytm history" in d.body
@@ -28,8 +28,14 @@ def test_narrative_with_its_own_number_is_dropped():
 
 
 def test_insurer_checklist():
-    text = " ".join(drafts.build(case(), None)[3].checklist).lower()
+    text = " ".join(by_channel(case())["insurer"].checklist).lower()
     assert "bank statement" in text and "cannot refund" in text and "acknowledgement" in text
+
+
+def test_everyone_is_told_to_look_for_frozen_money():
+    c = case()
+    c.policy = None
+    assert "mrm-ncrp.mha.gov.in" in " ".join(by_channel(c)["ncrp"].checklist)
 
 
 def by_channel(c):

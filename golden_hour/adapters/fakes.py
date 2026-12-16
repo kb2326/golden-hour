@@ -1,10 +1,12 @@
 """Offline stand-ins for tests and UI work. Never used in the demo."""
-from ..models import CaseKind, Evidence, ScamType, StoryFacts
+from ..models import CaseKind, Evidence, Letter, ScamType, StoryFacts
 from ..ports import ProviderError
 
 
 class FakeAI:
-    def __init__(self, facts=None, evidence=None, narrative="A caller posed as customer care and took {TOTAL}.", fail=()):
+    def __init__(self, facts=None, evidence=None, narrative="A caller posed as customer care and took {TOTAL}.", fail=(),
+                 letter=None, actions=()):
+        self.letter, self.actions, self.offered, self.messages = letter, list(actions), [], []
         self.facts = facts or StoryFacts(kind=CaseKind.scam_loss, scam_type=ScamType.fake_customer_care, cues=["refund"],
                                          summary_en="A caller posed as customer care.", shared_otp_or_pin=False)
         self.evidence, self.narrative, self.fail, self.calls = list(evidence or []), narrative, set(fail), []
@@ -29,3 +31,13 @@ class FakeAI:
     def write_narrative(self, story, meanings):
         self._step("write_narrative")
         return self.narrative
+
+    def read_letter(self, text):
+        self._step("read_letter")
+        return (self.letter or Letter(sender="bank", outcome="refused")).model_copy()
+
+    def pick_step(self, messages, tools):
+        self._step("pick_step")
+        self.offered.append([t["function"]["name"] for t in tools])
+        self.messages.append(messages)
+        return self.actions.pop(0) if self.actions else ("finish", {"why": ""})

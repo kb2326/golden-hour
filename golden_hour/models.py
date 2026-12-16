@@ -102,6 +102,48 @@ class Draft(BaseModel):
     status: Literal["draft", "confirmed"] = "draft"
 
 
+class Letter(BaseModel):
+    """What one reply means. The AI picks from fixed lists; the quote must be in the letter."""
+    sender: Literal["bank", "insurer", "police", "other"]
+    outcome: Literal["refused", "accepted", "needs_document", "money_held", "unclear"]
+    quote: str = ""
+    day: int = 0
+
+
+class AgentStep(BaseModel):
+    tool: str
+    why: str = ""      # the AI's reason, shown to the user
+    result: str = ""   # what the AI is told: no amounts, no IDs, no letter text
+    shown: str = ""    # what the user sees: written by code, may hold amounts
+    ok: bool = True
+
+
+class Proposal(BaseModel):
+    """A paper the agent prepared. Nothing leaves until the user approves it."""
+    kind: Literal["attach_to_claim", "refund_request", "ombudsman_complaint"]
+    title: str
+    body: str
+    checklist: list[str] = []
+    sent_by: Literal["app", "you"]
+    status: Literal["waiting", "approved", "declined"] = "waiting"
+
+
+class Reminder(BaseModel):
+    title: str
+    due_at: datetime
+
+
+class FollowUp(BaseModel):
+    """Everything the agent knows about a case. It has no other memory."""
+    day: int = 0
+    state: Literal["working", "waiting", "done"] = "done"
+    letters: list[Letter] = []
+    steps: list[AgentStep] = []  # for the newest letter only
+    proposals: list[Proposal] = []
+    reminders: list[Reminder] = []
+    note: str = ""
+
+
 class CaseFile(BaseModel):
     id: str
     story: str = ""
@@ -114,6 +156,8 @@ class CaseFile(BaseModel):
     policy: Policy | None = None
     claimed_rbi_before: bool | None = None
     sample_has_cover: bool = True  # demo switch: which synthetic user this is
+    sample_frozen: bool = True  # demo switch: did the police put some of the money on hold
+    follow: FollowUp | None = None
     total_paise: int = 0
     cover: Verdict | None = None
     rbi: Verdict | None = None

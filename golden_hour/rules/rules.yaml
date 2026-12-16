@@ -19,3 +19,8 @@ rbi_until_2026:
   bank_decides_within_days: {value: 90, confidence: rbi_text, paragraph: "73(1)", checked_on: 2026-12-16, source: "https://www.rbi.org.in/Scripts/NotificationPreVersion.aspx?id=13140&Histid=28"}
 helpline:
   first_minutes: {value: 60, confidence: guidance, checked_on: 2026-12-16, source: "Guidance only: the sooner 1930 is called, the better the chance of a freeze. Not an official deadline."}
+ombudsman:
+  file_within_days: {value: 90, confidence: rbi_text, paragraph: "FAQ 17", checked_on: 2026-12-16, source: "https://www.rbi.org.in/scripts/FS_FAQs.aspx?Id=153"}
+# Money on hold: MHA procedure of 2 Jan 2026, section 11. Court notices later in 2026 may have changed details.
+refund:
+  fir_needed_above_rupees: {value: 50000, confidence: official_page, paragraph: "11, process 1", checked_on: 2026-12-16, source: "https://mpsja.mphc.gov.in/Joti/pdf/LU/SOP%20FOR%20NCRP-CFCFRMS,%20CUSTODY,%20RESTORATION%20MONEY%20%26%20GRIEVANCE%20REDRESSAL.pdf"}

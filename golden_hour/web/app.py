@@ -2,14 +2,15 @@
 import os
 import uuid
 from pathlib import Path
+from typing import Literal
 
 from dotenv import load_dotenv
-from fastapi import FastAPI, HTTPException, Request, UploadFile
+from fastapi import FastAPI, HTTPException, Query, Request, UploadFile
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from .. import mockpay, money, pipeline
+from .. import agent, mockpay, money, pipeline
 from ..models import CaseFile
 from ..ports import AI, ProviderError
 from ..store import Store
@@ -22,6 +23,7 @@ class Story(BaseModel):
     story: str = Field(min_length=10, max_length=6000)
     claimed_rbi_before: bool | None = None
     sample_has_cover: bool = True
+    sample_frozen: bool = True
 
 
 def default_ai() -> AI:
@@ -49,6 +51,12 @@ def create_app(ai: AI | None = None, store: Store | None = None, load=mockpay.lo
         if not case:
             raise HTTPException(404, "This case was not found.")
         return case
+
+    def read_image(file: UploadFile) -> bytes:
+        image = read(file, MAX_IMAGE)
+        if not image.startswith((b"\x89PNG\r\n\x1a\n", b"\xff\xd8\xff")):
+            raise HTTPException(415, "Please add a PNG or JPG image.")
+        return image
 
     def read(file: UploadFile, limit: int) -> bytes:
         data = file.file.read(limit + 1)
@@ -79,9 +87,7 @@ def create_app(ai: AI | None = None, store: Store | None = None, load=mockpay.lo
     @app.post("/api/cases/{case_id}/screenshots")
     def screenshot(case_id: str, file: UploadFile):
         need(case_id)
-        image = read(file, MAX_IMAGE)
-        if not image.startswith((b"\x89PNG\r\n\x1a\n", b"\xff\xd8\xff")):
-            raise HTTPException(415, "Please add a PNG or JPG image.")
+        image = read_image(file)
         found = ai.read_screenshot(image, file.filename or "screenshot")
         found.id = uuid.uuid4().hex[:8]
         with store.edit(case_id) as case:
@@ -103,6 +109,7 @@ def create_app(ai: AI | None = None, store: Store | None = None, load=mockpay.lo
     def analyse(case_id: str, body: Story) -> CaseFile:
         case = need(case_id)
         case.story, case.claimed_rbi_before, case.sample_has_cover = body.story, body.claimed_rbi_before, body.sample_has_cover
+        case.sample_frozen, case.follow = body.sample_frozen, None
         store.save(case)
         pipeline.understand(case, ai)
         return decide(case)
@@ -113,6 +120,7 @@ def create_app(ai: AI | None = None, store: Store | None = None, load=mockpay.lo
         if payment_id not in {p.id for p in case.candidates}:
             raise HTTPException(404, "This payment is not waiting for you to check.")
         case.accepted_ids.append(payment_id)
+        case.follow = None  # the total changes, so papers the agent made are out of date
         store.log(case_id, "payment accepted by user", payment_id)
         return decide(case)
 
@@ -123,6 +131,44 @@ def create_app(ai: AI | None = None, store: Store | None = None, load=mockpay.lo
             if not pipeline.confirm(case, channel):
                 raise HTTPException(404, "This draft was not found.")
         store.log(case_id, "draft confirmed by user", channel)
+        return case
+
+    @app.post("/api/cases/{case_id}/letter")
+    def letter(case_id: str, file: UploadFile, day: int = Query(20, ge=0, le=365)) -> CaseFile:
+        if not need(case_id).drafts:
+            raise HTTPException(409, "Prepare your papers first.")
+        text = ai.read_screenshot(read_image(file), file.filename or "letter").raw_text
+        if len(text) < 10:
+            raise HTTPException(422, "The letter could not be read. Try a clearer image.")
+        found = agent.read_letter(ai, text)
+        with store.edit(case_id) as case:
+            agent.receive(case, found, day)
+        store.log(case_id, "letter read", f"{found.sender}: {found.outcome}")
+        return case
+
+    @app.post("/api/cases/{case_id}/agent/step")
+    def agent_step(case_id: str, lang: str = "en") -> CaseFile:
+        case = need(case_id)
+        before = len(case.follow.steps) if case.follow else 0
+        agent.step(case, ai, money.now(), lang)
+        with store.lock:
+            now = store.get(case_id)
+            if now.follow is None or len(now.follow.steps) != before or len(now.follow.letters) != len(case.follow.letters):
+                return now  # another request moved the case on, so this step is dropped
+            now.follow = case.follow  # keep anything else that changed meanwhile
+            store.save(now)
+        if len(case.follow.steps) > before:
+            s = case.follow.steps[-1]
+            store.log(case_id, "agent step", f"{s.tool}: {'done' if s.ok else 'not allowed'}")
+        return now
+
+    @app.post("/api/cases/{case_id}/agent/{kind}/{reply}")
+    def agent_answer(case_id: str, kind: str, reply: Literal["yes", "no"]) -> CaseFile:
+        need(case_id)
+        with store.edit(case_id) as case:
+            if not agent.answer(case, kind, reply == "yes"):
+                raise HTTPException(404, "This paper is not waiting for you.")
+        store.log(case_id, "agent paper " + ("approved" if reply == "yes" else "declined") + " by user", kind)
         return case
 
     if STATIC.exists():

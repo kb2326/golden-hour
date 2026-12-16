@@ -1,6 +1,8 @@
 "use strict";
 const T = {
-  en: {call:"Lost money just now? Call first",title:"I got scammed. Help me act now.",ai:"This helper is AI. It prepares your papers. You check and send them.",
+  en: {agT:"Got a reply later? Show it to the agent",agH:"Add a photo of a letter from your bank, insurer or the police. The agent reads it and works out what to do next. In this demo it counts as day {x}.",agUp:"Choose the letter",agRead:"Reading the letter…",agDay:"Day {x}: a reply came",agWork:"The agent is working…",agMore:"Continue",agAsk:"Waiting for your yes",agDone:"The agent has finished for now",
+    agYes:"Yes, send this",agMine:"Yes, I will submit it",agNo:"No",agSent:"You approved it. Demo: nothing was really sent.",agYou:"Ready. Only you can submit it.",agOff:"You said no",agDemo:"The AI’s choices are live. Replies from the police portal and the insurer are simulated.",agWhy:"AI’s reason: ",agSave:"Reminder",agStop:"The AI tried a step that our rules do not allow",
+    call:"Lost money just now? Call first",title:"I got scammed. Help me act now.",ai:"This helper is AI. It prepares your papers. You check and send them.",
     tell:"1. Tell us what happened",mic:"Tap and speak",stop:"Stop",hearing:"Writing down what you said…",show:"2. Add screenshots",
     showHint:"Payment receipts, chats or a notice you were sent.",upload:"Choose screenshots",claimed:"Have you ever claimed RBI fraud compensation?",
     dontknow:"I don't know",yes:"Yes",no:"No",go:"Prepare my papers",going:"Preparing… about 5 seconds",consent:"Your story and screenshots are sent to an AI service (Sarvam) to be read. Nothing is sent to the police, bank or insurer.",
@@ -10,7 +12,11 @@ const T = {
     cover:"Payment Protect cover",rbi:"RBI compensation scheme",may_apply:"May apply",not_applicable:"Does not apply",unclear:"Not clear",upto:"up to {x}",decides:"{x} decides",
     copy:"Copy text",copied:"Copied",confirm:"I checked this",confirmed:"Checked by you",open:"Open",template:"Standard text",aiText:"AI wrote the “what happened” part from your words. Please check it.",
     cardT:"UPI fraud cover",cardB:"From ₹30 a year, for up to ₹10,000 of UPI fraud. Sold by the insurer, HDFC ERGO.",cardAdd:"Add cover",cardDone:"Demo only. Nothing was bought.",later:"Not now",never:"Don't show again",passed:"Time passed. Still do it.",calm:"What to do now",retry:"Something went wrong. Please try again.",nomic:"The microphone is blocked. You can type instead."},
-  hi: {call:"अभी पैसे गए? पहले फ़ोन करें",title:"मेरे साथ ठगी हुई है। अभी मदद चाहिए।",ai:"यह सहायक AI है। यह आपके काग़ज़ तैयार करता है। जाँचना और भेजना आपका काम है।",
+  hi: {agT:"बाद में जवाब आया? एजेंट को दिखाएँ",agH:"बैंक, बीमा कंपनी या पुलिस के पत्र की फ़ोटो जोड़ें। एजेंट पढ़कर अगला कदम तय करता है। इस डेमो में यह दिन {x} माना जाता है।",agUp:"पत्र चुनें",agRead:"पत्र पढ़ा जा रहा है…",agDay:"दिन {x}: जवाब आया",agWork:"एजेंट काम कर रहा है…",agMore:"जारी रखें",agAsk:"आपकी हाँ का इंतज़ार है",agDone:"एजेंट का काम अभी के लिए पूरा",
+    agYes:"हाँ, भेजें",agMine:"हाँ, मैं जमा करूँगा/करूँगी",agNo:"नहीं",agSent:"आपने मंज़ूरी दी। डेमो: असल में कुछ नहीं भेजा गया।",agYou:"तैयार है। इसे सिर्फ़ आप जमा कर सकते हैं।",agOff:"आपने मना किया",agDemo:"AI के फ़ैसले असली हैं। पुलिस पोर्टल और बीमा कंपनी के जवाब नक़ली (डेमो) हैं।",agWhy:"AI की वजह: ",agSave:"याद दिलाएँगे",agStop:"AI का एक कदम नियमों ने रोक दिया",s_upi_app:"UPI ऐप में शिकायत करें",
+    g_check_frozen_money:"रुका हुआ पैसा देखा",g_get_claim_status:"बीमा क्लेम देखा",g_check_deadlines:"समय सीमा देखी",g_attach_letter_to_claim:"पत्र को क्लेम के लिए तैयार किया",g_prepare_refund_request:"पैसे वापसी का अनुरोध तैयार किया",g_prepare_ombudsman_complaint:"RBI लोकपाल की शिकायत तैयार की",g_set_reminder:"तारीख़ याद रखी",g_finish:"दोबारा जाँचा",
+    p_attach_to_claim:"बैंक का इनकार बीमा कंपनी को भेजें",p_refund_request:"रुका हुआ पैसा वापस माँगें",p_ombudsman_complaint:"RBI लोकपाल से शिकायत",o_refused:"मना किया",o_accepted:"मान लिया",o_needs_document:"और काग़ज़ माँगे",o_money_held:"पैसा रोका गया है",o_unclear:"साफ़ नहीं",w_bank:"बैंक",w_insurer:"बीमा कंपनी",w_police:"पुलिस",w_other:"अन्य",
+    call:"अभी पैसे गए? पहले फ़ोन करें",title:"मेरे साथ ठगी हुई है। अभी मदद चाहिए।",ai:"यह सहायक AI है। यह आपके काग़ज़ तैयार करता है। जाँचना और भेजना आपका काम है।",
     tell:"1. बताइए क्या हुआ",mic:"दबाकर बोलें",stop:"रोकें",hearing:"आपकी बात लिखी जा रही है…",show:"2. स्क्रीनशॉट जोड़ें",
     showHint:"पेमेंट की रसीद, चैट या भेजा गया नोटिस।",upload:"स्क्रीनशॉट चुनें",claimed:"क्या आपने पहले कभी RBI धोखाधड़ी मुआवज़ा लिया है?",
     dontknow:"पता नहीं",yes:"हाँ",no:"नहीं",go:"मेरे काग़ज़ तैयार करें",going:"तैयार हो रहा है… लगभग 5 सेकंड",consent:"आपकी बात और स्क्रीनशॉट पढ़ने के लिए AI सेवा (Sarvam) को भेजे जाते हैं। पुलिस, बैंक या बीमा कंपनी को कुछ नहीं भेजा जाता।",
@@ -23,7 +29,11 @@ const T = {
     k_digital_arrest:"नक़ली पुलिस / डिजिटल अरेस्ट",k_fake_customer_care:"नक़ली कस्टमर केयर",k_investment_task:"निवेश या टास्क ठगी",k_kyc_bill_cutoff:"नक़ली KYC या बिल कटने की धमकी",k_receive_money_qr:"“पैसे पाने” वाला QR",k_loan_app:"लोन ऐप ठगी",k_other:"ऑनलाइन पेमेंट ठगी",
     a_scam_loss:["पैसे वापस दिलाने का दावा करने वाले को पैसे न दें। वह दूसरी ठगी है।","UPI PIN बदलें और स्क्रीन शेयर करने वाला ऐप हटा दें।","बैंक मना करे या समय पर जवाब न दे, तो cms.rbi.org.in पर RBI लोकपाल से मुफ़्त शिकायत करें।"],
     a_near_miss:["आपके पैसे नहीं गए हैं। फ़ोन काट दें और जवाब न दें।","कोई ऐप न डालें, QR स्कैन न करें, OTP या PIN न बताएँ।","नंबर की शिकायत 1930 या चक्षु (sancharsaathi.gov.in) पर करें।"]},
-  ta: {call:"இப்போதுதான் பணம் போனதா? முதலில் அழையுங்கள்",title:"நான் ஏமாற்றப்பட்டேன். இப்போதே உதவுங்கள்.",ai:"இந்த உதவியாளர் AI. இது உங்கள் ஆவணங்களைத் தயார் செய்யும். சரிபார்த்து அனுப்புவது நீங்கள்தான்.",
+  ta: {agT:"பிறகு பதில் வந்ததா? ஏஜென்டிடம் காட்டுங்கள்",agH:"வங்கி, காப்பீட்டு நிறுவனம் அல்லது காவல்துறை அனுப்பிய கடிதத்தின் படத்தைச் சேர்க்கவும். ஏஜென்ட் படித்து, அடுத்து என்ன செய்வது என்று முடிவு செய்யும். இந்த டெமோவில் இது {x}-ஆம் நாள்.",agUp:"கடிதத்தைத் தேர்ந்தெடுக்கவும்",agRead:"கடிதத்தைப் படிக்கிறோம்…",agDay:"நாள் {x}: பதில் வந்தது",agWork:"ஏஜென்ட் வேலை செய்கிறது…",agMore:"தொடரவும்",agAsk:"உங்கள் சம்மதத்திற்காகக் காத்திருக்கிறது",agDone:"ஏஜென்ட் இப்போதைக்கு முடித்தது",
+    agYes:"ஆம், அனுப்பு",agMine:"ஆம், நானே சமர்ப்பிக்கிறேன்",agNo:"வேண்டாம்",agSent:"நீங்கள் சம்மதித்தீர்கள். டெமோ: உண்மையில் எதுவும் அனுப்பப்படவில்லை.",agYou:"தயார். இதை நீங்கள் மட்டுமே சமர்ப்பிக்க முடியும்.",agOff:"வேண்டாம் என்றீர்கள்",agDemo:"AI எடுக்கும் முடிவுகள் உண்மையானவை. காவல்துறை போர்ட்டல், காப்பீட்டு நிறுவனத்தின் பதில்கள் டெமோவுக்கானவை.",agWhy:"AI சொல்லும் காரணம்: ",agSave:"நினைவூட்டல்",agStop:"AI எடுத்த ஒரு படியை எங்கள் விதிகள் தடுத்தன",s_upi_app:"UPI செயலியில் புகார்",
+    g_check_frozen_money:"முடக்கப்பட்ட பணத்தைப் பார்த்தது",g_get_claim_status:"காப்பீட்டு கிளைமைப் பார்த்தது",g_check_deadlines:"கடைசி நாட்களைப் பார்த்தது",g_attach_letter_to_claim:"கடிதத்தைக் கிளைமுக்குத் தயார் செய்தது",g_prepare_refund_request:"பணத்தைத் திரும்பக் கேட்கும் மனுவைத் தயார் செய்தது",g_prepare_ombudsman_complaint:"RBI குறைதீர்ப்பாளர் புகாரைத் தயார் செய்தது",g_set_reminder:"கடைசி நாளைக் குறித்து வைத்தது",g_finish:"மீண்டும் சரிபார்த்தது",
+    p_attach_to_claim:"வங்கியின் மறுப்பைக் காப்பீட்டு நிறுவனத்துக்கு அனுப்புங்கள்",p_refund_request:"முடக்கப்பட்ட பணத்தைத் திரும்பக் கேளுங்கள்",p_ombudsman_complaint:"RBI குறைதீர்ப்பாளரிடம் புகார்",o_refused:"மறுத்தது",o_accepted:"ஏற்றது",o_needs_document:"மேலும் ஆவணம் கேட்டது",o_money_held:"பணம் முடக்கப்பட்டுள்ளது",o_unclear:"தெளிவில்லை",w_bank:"வங்கி",w_insurer:"காப்பீட்டு நிறுவனம்",w_police:"காவல்துறை",w_other:"மற்றவை",
+    call:"இப்போதுதான் பணம் போனதா? முதலில் அழையுங்கள்",title:"நான் ஏமாற்றப்பட்டேன். இப்போதே உதவுங்கள்.",ai:"இந்த உதவியாளர் AI. இது உங்கள் ஆவணங்களைத் தயார் செய்யும். சரிபார்த்து அனுப்புவது நீங்கள்தான்.",
     tell:"1. என்ன நடந்தது என்று சொல்லுங்கள்",mic:"அழுத்திப் பேசுங்கள்",stop:"நிறுத்து",hearing:"நீங்கள் சொன்னதை எழுதுகிறோம்…",show:"2. ஸ்கிரீன்ஷாட் சேர்க்கவும்",
     showHint:"பணம் செலுத்திய ரசீது, சாட் அல்லது வந்த நோட்டீஸ்.",upload:"ஸ்கிரீன்ஷாட்டைத் தேர்ந்தெடுக்கவும்",claimed:"இதற்கு முன் RBI மோசடி இழப்பீடு பெற்றிருக்கிறீர்களா?",
     dontknow:"தெரியாது",yes:"ஆம்",no:"இல்லை",go:"என் ஆவணங்களைத் தயார் செய்",going:"தயாராகிறது… சுமார் 5 வினாடி",consent:"உங்கள் கதையும் ஸ்கிரீன்ஷாட்களும் படிப்பதற்காக AI சேவைக்கு (Sarvam) அனுப்பப்படும். காவல்துறை, வங்கி, காப்பீட்டு நிறுவனத்துக்கு எதுவும் அனுப்பப்படாது.",
@@ -124,7 +134,7 @@ $("go").onclick = async () => {
   fail(); busy(1); $("go").textContent = t("going");
   try {
     const id = await ensureCase(), c = $("claimed").value;
-    show(await api(`/${id}/analyse`, {headers: {"Content-Type": "application/json"}, body: JSON.stringify({story: $("story").value.trim(), claimed_rbi_before: c === "" ? null : c === "true", sample_has_cover: $("cover").value === "true"})}));
+    show(await api(`/${id}/analyse`, {headers: {"Content-Type": "application/json"}, body: JSON.stringify({story: $("story").value.trim(), claimed_rbi_before: c === "" ? null : c === "true", sample_has_cover: $("cover").value === "true", sample_frozen: $("frozen").value === "true"})}));
     $("result").scrollIntoView({behavior: "smooth", block: "start"});
   } catch (e) { fail(e.message); }
   busy(-1); $("go").textContent = t("go");
@@ -161,9 +171,58 @@ function draftCard(d, i, open) {
     ["ncrp", "bank", "insurer"].includes(d.channel) ? el("p", {className: "note", textContent: t(d.used_template ? "template" : "aiText")}) : null,
     el("ul", {}, ...d.checklist.map((x) => el("li", {textContent: x}))), el("div", {className: "btns"}, copy, ok));
 }
+
+const STEP = {check_frozen_money: "Checked for frozen money", get_claim_status: "Checked the insurance claim", check_deadlines: "Checked the deadlines", attach_letter_to_claim: "Prepared the letter for the claim",
+  prepare_refund_request: "Prepared the refund request", prepare_ombudsman_complaint: "Prepared an RBI Ombudsman complaint", set_reminder: "Saved the last day", finish: "Checked again"};
+const WHO = {bank: "Bank", insurer: "Insurer", police: "Police", other: "Other"};
+const SAID = {refused: "refused", accepted: "agreed", needs_document: "asked for a document", money_held: "money is on hold", unclear: "not clear"};
+const DAY = 20, ORDER = ["refund_request", "attach_to_claim", "ombudsman_complaint"];  // everyone's money first, then the claim
+
+/* the agent runs one step per request, so each step shows as it happens and a lost connection loses nothing */
+let running = false;
+async function runAgent() {
+  if (running) return;
+  running = true; fail();
+  try { while (last?.follow?.state === "working") { show(await api(`/${caseId}/agent/step?lang=${lang}`)); } } catch (e) { fail(e.message); }
+  running = false; render(last);
+}
+function letterCard() {
+  const name = el("span", {textContent: t("agUp")}), input = el("input", {type: "file", accept: "image/png,image/jpeg"});
+  input.onchange = async () => {
+    if (!input.files[0]) return;
+    fail(); input.disabled = true; name.textContent = t("agRead");
+    try {
+      show(await api(`/${caseId}/letter?day=${DAY}`, form(input.files[0], input.files[0].name)));
+      $("result").scrollIntoView({behavior: "smooth", block: "start"});
+      runAgent();
+    } catch (e) { fail(e.message); input.disabled = false; input.value = ""; name.textContent = t("agUp"); }
+  };
+  return el("div", {className: "card", id: "letter"}, el("h2", {textContent: t("agT")}), el("p", {className: "hint", textContent: t("agH", DAY)}), el("label", {className: "upload"}, input, name));
+}
+function paperCard(p) {
+  const waiting = p.status === "waiting", app = p.sent_by === "app";
+  const say = (yes) => () => act(`/agent/${p.kind}/${yes}`);
+  return el("details", {className: "card draft", open: waiting},
+    el("summary", {}, el("span", {textContent: local("p_" + p.kind, p.title)}), el("span", {className: "chip" + (p.status === "approved" ? " ok" : ""), textContent: t(waiting ? "agAsk" : p.status === "approved" ? "confirmed" : "agOff")})),
+    el("pre", {textContent: p.body}), el("ul", {}, ...p.checklist.map((x) => el("li", {textContent: x}))),
+    waiting ? el("div", {className: "btns"}, el("button", {className: "second", textContent: t("agNo"), onclick: say("no")}), el("button", {className: "primary", textContent: t(app ? "agYes" : "agMine"), onclick: say("yes")}))
+      : p.status === "approved" ? el("p", {className: "note", textContent: t(app ? "agSent" : "agYou")}) : null);
+}
+function agentCards(f) {
+  const l = f.letters.at(-1), working = f.state === "working";
+  const status = working ? (running ? el("p", {className: "working", textContent: t("agWork")}) : el("button", {className: "primary", textContent: t("agMore"), onclick: runAgent}))
+    : el("p", {}, el("b", {textContent: t(f.state === "waiting" ? "agAsk" : "agDone")}));
+  return [el("div", {className: "card agent"}, el("h2", {textContent: t("agDay", f.day)}),
+    el("p", {}, el("b", {textContent: `${local("w_" + l.sender, WHO[l.sender])}: ${local("o_" + l.outcome, SAID[l.outcome])}`}), l.quote ? el("span", {className: "meta", textContent: ` “${l.quote}”`}) : null),
+    el("ol", {className: "steps"}, ...f.steps.filter((s) => s.shown).map((s) => el("li", {className: s.ok ? "" : "no"}, el("b", {textContent: s.ok || s.tool === "finish" ? local("g_" + s.tool, STEP[s.tool]) : t("agStop")}),
+      el("span", {textContent: s.shown}), s.ok && s.why ? el("span", {className: "meta", textContent: t("agWhy") + s.why}) : null))),
+    status, f.note ? el("p", {className: "note", textContent: f.note}) : null, ...f.reminders.map((r) => el("p", {className: "note", textContent: `${t("agSave")}: ${r.title}, ${new Date(r.due_at).toLocaleDateString("en-IN", {day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata"})}`})),
+    el("p", {className: "hint", textContent: t("agDemo")})),
+    ...(working ? [] : [...f.proposals].sort((a, b) => ORDER.indexOf(a.kind) - ORDER.indexOf(b.kind)).map(paperCard))];
+}
 function render(c) {
-  const out = [], f = c.facts;
-  if (c.timers.length) out.push(el("div", {className: "timers"}, ...c.timers.map((x) => {
+  const out = c.follow ? agentCards(c.follow) : [], f = c.facts;
+  if (c.timers.length && !c.follow) out.push(el("div", {className: "timers"}, ...c.timers.map((x) => {
     const b = el("b", {textContent: left(x.due_at)}); b.dataset.due = x.due_at;
     return el("div", {className: "timer"}, b, el("span", {textContent: local(x.kind, x.label)}));
   })));
@@ -178,7 +237,8 @@ function render(c) {
   if (c.cover && c.payments.length) out.push(el("div", {className: "card"}, verdict(t("cover"), c.cover), verdict(t("rbi"), c.rbi)));
   if (c.drafts.length) {
     const next = c.drafts.findIndex((d) => d.status !== "confirmed");
-    out.push(el("h2", {textContent: t("act")}), ...c.drafts.map((d, i) => draftCard(d, i, i === next)));
+    out.push(el("h2", {textContent: t("act")}), ...c.drafts.map((d, i) => draftCard(d, i, i === next && !c.follow)));
+    if (c.follow?.state !== "working") out.push(letterCard());
   }
   out.push(el("div", {className: "card"}, el("h2", {textContent: t("calm")}), el("ul", {className: "advice"}, ...local("a_" + f.kind, c.advice).map((a) => el("li", {textContent: a})))));
   if (c.show_cover_card && !localStorage.getItem("noCoverCard")) {
