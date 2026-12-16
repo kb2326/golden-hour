@@ -1,6 +1,6 @@
 from golden_hour import drafts
-from golden_hour.models import CaseFile, Policy
-from tests.helpers import facts, pay
+from golden_hour.models import CaseFile, Policy, Verdict
+from tests.helpers import at, facts, pay
 
 
 def case(**kw):
@@ -30,3 +30,45 @@ def test_narrative_with_its_own_number_is_dropped():
 def test_insurer_checklist():
     text = " ".join(drafts.build(case(), None)[3].checklist).lower()
     assert "bank statement" in text and "cannot refund" in text and "acknowledgement" in text
+
+
+def by_channel(c):
+    return {d.channel: d for d in drafts.build(c, None)}
+
+
+def test_bank_letter_asks_for_what_rbi_makes_the_bank_do():
+    now = by_channel(case())["bank"].body
+    assert "complaint number" in now and "date and time" in now and "in writing" in now and "90 days" in now
+    assert "45 days" not in now and "compensation" not in now  # those rules start on 1 Jan 2027
+    c = case()
+    c.payments = [pay(7000, at(2027, 1, 5))]
+    later = by_channel(c)["bank"].body
+    assert "45 days" in later and "application form" in later and "90 days" not in later
+
+
+def test_bank_letter_never_says_already_reported():
+    assert "acknowledgement no. (if you have it): ____" in by_channel(case())["bank"].body
+
+
+def test_rbi_form_is_official_text_and_only_when_it_may_apply():
+    c = case()
+    assert "rbi_form" not in by_channel(c)
+    c.rbi = Verdict(status="unclear", reason="x", decided_by="your bank")
+    assert "rbi_form" not in by_channel(c)
+    c.rbi = Verdict(status="may_apply", reason="x", limit_paise=10_200_00, decided_by="your bank")
+    form = by_channel(c)["rbi_form"]
+    for line in ("Application for Compensation for Small Value Fraudulent Electronic Banking Transactions",
+                 "declare that I have not previously availed such a compensation from any bank",
+                 "I will be liable to refund the compensation received", "Unique Customer Identification Code"):
+        assert line in form.body
+    assert "₹" not in form.body.replace("₹____", "")  # the bank sets the amount
+    assert "bank gives you this form" in form.checklist[0]
+
+
+def test_1930_number_is_reused_on_the_portal():
+    d = by_channel(case())
+    assert "14-digit" in " ".join(d["1930"].checklist) and "1930" in " ".join(d["ncrp"].checklist)
+
+
+def test_ombudsman_is_the_next_step_after_the_bank():
+    assert "cms.rbi.org.in" in " ".join(by_channel(case())["bank"].checklist)

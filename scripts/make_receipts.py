@@ -25,7 +25,7 @@ dd{{margin:2px 0;font-size:17px}}small{{color:#889}}</style><main><div>Payment s
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
-    now = money.now().replace(second=0, microsecond=0)
+    now = mockpay.demo_now()
     book, _ = mockpay.load(now)
     first = book[0]
     rows = {

@@ -81,7 +81,7 @@ class Timer(BaseModel):
     label: str
     due_at: datetime
     minutes_left: int
-    kind: Literal["deadline", "guidance"]
+    kind: Literal["deadline", "guidance", "rbi_deadline"]
 
 
 class Step(BaseModel):

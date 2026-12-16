@@ -62,7 +62,7 @@ def decide(case: CaseFile, ai: AI, book: list[Payment], policy: Policy | None, n
     case.timers, case.drafts = [], []
     if facts.kind is CaseKind.scam_loss:
         case.cover = engine.check_cover(facts, case.payments, case.policy, now)
-        case.rbi = engine.check_rbi(facts, case.payments, case.claimed_rbi_before)
+        case.rbi = engine.check_rbi(facts, case.payments, case.claimed_rbi_before, now)
         case.timers = engine.timers(case.payments, now)
         if case.payments:
             narrative = None
@@ -79,7 +79,7 @@ def decide(case: CaseFile, ai: AI, book: list[Payment], policy: Policy | None, n
 
 def _cover_card(case: CaseFile) -> None:
     """Code, never AI, decides this. After a loss it waits until every step is done."""
-    done = bool(case.drafts) and all(d.status == "confirmed" for d in case.drafts)
+    done = bool(case.drafts) and all(d.status == "confirmed" for d in case.drafts if d.channel != "rbi_form")  # that form comes weeks later
     case.show_cover_card = case.policy is None and (
         case.facts.kind is CaseKind.near_miss or (case.facts.kind is CaseKind.scam_loss and done))
 

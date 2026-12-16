@@ -33,7 +33,7 @@
 **4. A new RBI rule makes it timely.**
 - RBI's small-value digital-fraud compensation gives up to ₹25,000, once per person, for frauds totalling up to ₹50,000.
 - It applies to **transactions on or after 1 Jan 2027**: 12 days after the final.
-- Press reports (Federal, Business Today, Upstox) give the payout as **85% of net loss or ₹25,000, whichever is lower**. *Unverified:* the RBI text itself, and how it treats victims who shared an OTP or PIN. The design says "your bank decides" everywhere (see §4 rules).
+- Checked in [RBI's text](https://www.rbi.org.in/Scripts/BS_CircularIndexDisplay.aspx?Id=13543) (RBI/2026-27/167, 24 June 2026, paragraph 76T): **85% of net loss or ₹25,000, whichever is less**, loss up to ₹50,000, once in a lifetime, reported to NCRP/1930 **and** the bank within five calendar days. It is meant for losses caused by the customer's own negligence, which includes sharing an OTP or PIN. *Not settled:* a payment the victim approved after a trick, without a threat (paragraph 4(15A) names only stolen credentials and "coercion or duress").
 
 ### How does it work, in one breath?
 
@@ -303,7 +303,7 @@ golden_hour/
 3. Has the user claimed before (answered yes / no / don't know)? If yes → not applicable; if don't know → **unclear**.
 4. Otherwise → **may qualify, up to ₹X; your bank decides**, where X = min(85% of net loss, ₹25,000).
 
-The 85% share comes from press reports, not from the RBI text, so `rules.yaml` marks it `press_reported`. One source (The Federal) also says the fraud must be reported within **5 calendar days** to the bank and NCRP/1930; the app shows it as "report within 5 days to be safe". A transfer the victim was tricked into making is reported as covered (Business Today, The Federal). If the victim **shared an OTP or PIN**, the output is **unclear: ask your bank**, because sources disagree.
+All values now come from RBI's text, and `rules.yaml` marks them `rbi_text` with the paragraph number. Shared OTP or PIN, or a payment under threat (digital arrest): may apply. Tricked without either: "not clear, ask your bank". The bank, not the user, starts the claim: it examines the complaint (at most 45 days), then hands over the form in Annex II(1), then pays within five days. The app pre-loads that form and marks it "later".
 
 ### Guard
 - Narratives use placeholders, and code fills them.

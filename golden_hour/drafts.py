@@ -13,7 +13,8 @@ SCAM_NAMES = {
 NARRATIVE = "I was deceived into making the payments listed here, {TOTAL} in all. I did not receive any goods or service for them."
 ADVICE = {
     CaseKind.scam_loss: ["Do not pay anyone who says they can recover your money. That is a second scam.",
-                         "Change your UPI PIN, and remove any screen-sharing app you were told to install."],
+                         "Change your UPI PIN, and remove any screen-sharing app you were told to install.",
+                         "If your bank refuses or does not answer in time, complain to the RBI Ombudsman for free at cms.rbi.org.in."],
     CaseKind.near_miss: ["You have not lost money. End the call and do not reply.", "Do not install any app, scan any QR or share an OTP or PIN.",
                          "Report the number on 1930 or on Chakshu (sancharsaathi.gov.in)."],
     CaseKind.failed_payment: ["This looks like a failed payment, not a scam.", "Open the payment in your app and raise a dispute. Your bank checks it."],
@@ -25,6 +26,32 @@ CALL = {
     "hi": "नमस्ते। मेरे साथ UPI धोखाधड़ी हुई है। कृपया मेरी शिकायत दर्ज करें और पैसे रोकने की कोशिश करें। कुल नुकसान: {TOTAL}।",
     "ta": "வணக்கம். UPI மோசடியில் பணத்தை இழந்துவிட்டேன். என் புகாரைப் பதிவு செய்து, பணத்தை முடக்க முயற்சி செய்யுங்கள். மொத்த இழப்பு: {TOTAL}.",
 }
+
+# RBI/2026-27/167, Annex II(1), word for word. The bank gives it to the customer, and the bank fills in the amount.
+RBI_FORM = """The Branch Manager,
+____________________ Bank
+____________________ Branch          Date: ____________
+
+Madam / Dear Sir,
+
+Application for Compensation for Small Value Fraudulent Electronic Banking Transactions
+
+Please refer to my complaint lodged with National Cyber Crime Reporting Portal (https://cybercrime.gov.in/Default.aspx) / National Cyber Crime Helpline (1930) with reference / complaint no. ____________ (copy enclosed) regarding the fraudulent electronic banking transaction(s) in my bank account / credit card no. ____________.
+
+2. I understand that compensation for small value fraudulent electronic banking transactions is available to an individual only once and declare that I have not previously availed such a compensation from any bank.
+
+3. As per the advice dated ____________ received from the bank, an amount of ₹____________ (Rupees ____________ only) may please be credited to my aforesaid bank account / credit card.
+
+4. I understand that in case of my claim being established as 'false' or 'repeated claims' in future, I will be liable to refund the compensation received.
+
+5. I authorise the bank to debit the additional amount received by me over and above the amount lost in the fraudulent electronic banking transaction(s) if any subsequent recovery is credited to my account.
+
+Signature of the applicant:
+Name of applicant: ____________
+Unique Customer Identification Code: ____________
+Address: ____________
+Contact No.: ____________
+Email Address: ____________"""
 
 
 def source_label(p: Payment) -> str:
@@ -55,6 +82,24 @@ def _payments(case: CaseFile) -> str:
         for i, p in enumerate(case.payments, 1))
 
 
+def _bank_letter(case: CaseFile, total: str, story: str, pays: str) -> str:
+    """Asks for what RBI's directions already make the bank do, using the rule in force on the payment date."""
+    days, new_rule = engine.bank_decides_within_days(case.payments), engine.rbi_2027(case.payments)
+    asks = ["Register this as a complaint and send me the complaint number, with the date and time you received it.",
+            "Stop any further fraudulent payments from my account.",
+            "Ask the receiving bank to hold and return the money.",
+            f"Give me your decision in writing, with reasons. RBI's directions allow at most {days} days for "
+            + ("a fraud complaint within India." if new_rule else "complaints about unauthorised electronic payments.")]
+    if case.policy:
+        asks.append("If the amount cannot be refunded, please confirm that in writing for my insurer.")
+    if new_rule:
+        asks.append("If my complaint is eligible, give me the application form for RBI's small value fraud compensation.")
+    return ("Subject: Complaint about fraudulent UPI payments\n"
+            "Account no.: ____________   Registered mobile: ____________\n"
+            "1930 / cybercrime.gov.in acknowledgement no. (if you have it): ____________\n"
+            f"{total}\n\n{story}\n\nPayments:\n{pays}\n\nPlease:\n" + "\n".join(f"{i}. {a}" for i, a in enumerate(asks, 1)))
+
+
 def build(case: CaseFile, narrative: str | None) -> list[Draft]:
     """Only a scam loss gets complaint drafts. Other cases get advice, and never a police complaint."""
     if case.facts.kind is not CaseKind.scam_loss or not case.payments:
@@ -76,18 +121,28 @@ def build(case: CaseFile, narrative: str | None) -> list[Draft]:
 
     bodies = {
         "1930": (f"{guard.fill(CALL[facts.language], values)}\n\nRead these out:\n{pays}",
-                 ["Keep your bank account number ready", "Write down the complaint or acknowledgement number"], False),
+                 ["Keep your bank account number ready", "You get an SMS with a 14-digit number that starts with 3. Save it.",
+                  "Then finish the complaint on cybercrime.gov.in with that number, today if you can"], False),
         "ncrp": (f"Category: Online financial fraud (UPI)\nType: {scam}\n{total}\n\nWhat happened:\n{story}\n\n"
                  f"Payments:\n{pays}\n\nSuspect details (as given by the user):\n{suspects}",
-                 ["Log in with your own phone OTP", "Attach the screenshots", "Save the acknowledgement"], used_template),
-        "bank": (f"Subject: Fraudulent UPI payments, request to dispute and to mark the beneficiary\n{total}\n\n{story}\n\n"
-                 f"Payments:\n{pays}\n\nIf the amount cannot be refunded, please confirm that in writing for my insurer.",
-                 ["Ask for a complaint number", "Ask for a written reply if the bank cannot refund"], used_template),
+                 ["Already called 1930? Continue with that 14-digit number. Do not start a second complaint.",
+                  "Log in with your own email and mobile number", "Attach the screenshots and bank statement", "Save the acknowledgement number"], used_template),
+        "bank": (_bank_letter(case, total, story, pays),
+                 ["Tell the bank today. " + (f"RBI's scheme needs it within {engine.RULES['rbi']['report_within_days']['value']} days." if engine.rbi_2027(case.payments)
+                  else f"Under today's RBI rule your protection can shrink after {engine.RULES['rbi_until_2026']['report_within_working_days']['value']} working days."),
+                  "Save the complaint number and the bank's reply",
+                  "Bank refuses, or is silent past its time limit? Complain free to the RBI Ombudsman at cms.rbi.org.in, within 90 days after that"], used_template),
         "insurer": (f"Policy: {policy}\nType: {scam}\n{total}\n"
                     + (f"Amount claimed: up to {inr(limit)} (HDFC ERGO decides)\n" if limit else "")
                     + f"\nWhat happened:\n{story}\n\nPayments:\n{pays}",
-                    ["Bank statement with the fraud payments marked", "Bank's written reply that it cannot refund (can follow later)",
+                    ["Call HDFC ERGO on 022 6234 6234, or use the self-help portal on its website", "Bank statement with the fraud payments marked", "Bank's written reply that it cannot refund (can follow later)",
                      "1930 or cybercrime.gov.in acknowledgement", "Police report or FIR, only if the insurer asks"], used_template),
     }
-    return [Draft(channel=s.channel, title=s.title, body=bodies[s.channel][0], checklist=bodies[s.channel][1],
+    out = [Draft(channel=s.channel, title=s.title, body=bodies[s.channel][0], checklist=bodies[s.channel][1],
                   used_template=bodies[s.channel][2]) for s in engine.route(facts) if s.channel != "insurer" or case.policy]
+    if case.rbi and case.rbi.status == "may_apply":
+        out.append(Draft(channel="rbi_form", title="RBI compensation form (later)", body=RBI_FORM, checklist=[
+            "Keep this for later: your bank gives you this form after it accepts your complaint",
+            "The bank tells you the amount. Copy it from the bank's letter.", "Attach a copy of your 1930 or cybercrime.gov.in complaint",
+            f"The bank must then pay within {engine.RULES['rbi']['bank_pays_within_days']['value']} days"]))
+    return out

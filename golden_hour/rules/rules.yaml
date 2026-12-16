@@ -1,14 +1,21 @@
-# Every number the engine uses. confidence: official_page | press_reported | single_source | guidance
+# Every number the engine uses. confidence: rbi_text | official_page | guidance
 cover:
   yearly_cap_rupees: {value: 10000, confidence: official_page, checked_on: 2026-12-16, source: "https://paytm.com/blog/payments/upi/paytm-upi-fraud-protection-plan"}
   report_within_hours: {value: 72, confidence: official_page, checked_on: 2026-12-16, source: "https://paytm.com/blog/payments/upi/paytm-upi-fraud-protection-plan"}
   decided_by: {value: "HDFC ERGO", confidence: official_page, checked_on: 2026-12-16, source: "https://paytm.com/blog/payments/upi/paytm-upi-fraud-protection-plan"}
+# RBI/2026-27/167, 24 June 2026 (commercial banks). RBI issued matching directions for payments banks (Id=13545) and others.
 rbi:
-  starts_on: {value: "2027-01-01", confidence: press_reported, checked_on: 2026-12-16, source: "https://www.businesstoday.in/personal-finance/news/story/rbis-new-digital-fraud-compensation-rules-from-january-2027-how-victims-can-recover-up-to-rs25000-539435-2026-06-26"}
-  runs_for_years: {value: 1, confidence: press_reported, checked_on: 2026-12-16, source: "https://www.businesstoday.in/personal-finance/news/story/rbis-new-digital-fraud-compensation-rules-from-january-2027-how-victims-can-recover-up-to-rs25000-539435-2026-06-26"}
-  max_loss_rupees: {value: 50000, confidence: press_reported, checked_on: 2026-12-16, source: "https://upstox.com/news/personal-finance/latest-updates/rbi-s-digital-fraud-compensation-rules-2026-how-will-bank-customers-get-25-000-or-more-explained/article-195942/"}
-  share_percent: {value: 85, confidence: press_reported, checked_on: 2026-12-16, source: "https://thefederal.com/category/personal-finance/rbi-digital-fraud-rules-2027-who-can-claim-compensation-and-who-cant-249168"}
-  max_payout_rupees: {value: 25000, confidence: press_reported, checked_on: 2026-12-16, source: "https://thefederal.com/category/personal-finance/rbi-digital-fraud-rules-2027-who-can-claim-compensation-and-who-cant-249168"}
-  report_within_days: {value: 5, confidence: single_source, checked_on: 2026-12-16, source: "https://thefederal.com/category/personal-finance/rbi-digital-fraud-rules-2027-who-can-claim-compensation-and-who-cant-249168"}
+  starts_on: {value: "2027-01-01", confidence: rbi_text, paragraph: "3(2)", checked_on: 2026-12-16, source: "https://www.rbi.org.in/Scripts/BS_CircularIndexDisplay.aspx?Id=13543"}
+  runs_for_years: {value: 1, confidence: rbi_text, paragraph: "76U", checked_on: 2026-12-16, source: "https://www.rbi.org.in/Scripts/BS_CircularIndexDisplay.aspx?Id=13543"}
+  max_loss_rupees: {value: 50000, confidence: rbi_text, paragraph: "76T(1)", checked_on: 2026-12-16, source: "https://www.rbi.org.in/Scripts/BS_CircularIndexDisplay.aspx?Id=13543"}
+  share_percent: {value: 85, confidence: rbi_text, paragraph: "76T(1)", checked_on: 2026-12-16, source: "https://www.rbi.org.in/Scripts/BS_CircularIndexDisplay.aspx?Id=13543"}
+  max_payout_rupees: {value: 25000, confidence: rbi_text, paragraph: "76T(1)", checked_on: 2026-12-16, source: "https://www.rbi.org.in/Scripts/BS_CircularIndexDisplay.aspx?Id=13543"}
+  report_within_days: {value: 5, confidence: rbi_text, paragraph: "76T(1)(b)", checked_on: 2026-12-16, source: "https://www.rbi.org.in/Scripts/BS_CircularIndexDisplay.aspx?Id=13543"}
+  bank_decides_within_days: {value: 45, confidence: rbi_text, paragraph: "76Q", checked_on: 2026-12-16, source: "https://www.rbi.org.in/Scripts/BS_CircularIndexDisplay.aspx?Id=13543"}
+  bank_pays_within_days: {value: 5, confidence: rbi_text, paragraph: "76T(5)", checked_on: 2026-12-16, source: "https://www.rbi.org.in/Scripts/BS_CircularIndexDisplay.aspx?Id=13543"}
+# The rule for payments before 1 Jan 2027: Responsible Business Conduct Directions, 2025
+rbi_until_2026:
+  report_within_working_days: {value: 3, confidence: rbi_text, paragraph: "67(2)", checked_on: 2026-12-16, source: "https://www.rbi.org.in/Scripts/NotificationPreVersion.aspx?id=13140&Histid=28"}
+  bank_decides_within_days: {value: 90, confidence: rbi_text, paragraph: "73(1)", checked_on: 2026-12-16, source: "https://www.rbi.org.in/Scripts/NotificationPreVersion.aspx?id=13140&Histid=28"}
 helpline:
   first_minutes: {value: 60, confidence: guidance, checked_on: 2026-12-16, source: "Guidance only: the sooner 1930 is called, the better the chance of a freeze. Not an official deadline."}
