@@ -39,6 +39,15 @@ def placeholders(case: CaseFile) -> dict[str, str]:
     return values
 
 
+def meanings(case: CaseFile) -> dict[str, str]:
+    """What each placeholder means, for the AI. Only values code has parsed: payee names are third-party text, so they are never sent."""
+    out = {"{TOTAL}": f"the total lost, {inr(engine.total(case.payments))}"}
+    for i, p in enumerate(case.payments, 1):
+        out |= {f"{{AMOUNT_{i}}}": f"the amount of payment {i}, {inr(p.amount_paise)}", f"{{TIME_{i}}}": f"the time of payment {i}, {when(p.paid_at)}",
+                f"{{UTR_{i}}}": f"the transaction ID of payment {i}", f"{{PAYEE_{i}}}": f"whoever received payment {i}"}
+    return out
+
+
 def _payments(case: CaseFile) -> str:
     return "\n".join(
         f"{i}. {inr(p.amount_paise)} | UTR {p.utr or 'not known'} | {when(p.paid_at)} | "

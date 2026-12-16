@@ -25,8 +25,8 @@ class ScreenshotReader(Protocol):
 
 
 class NarrativeWriter(Protocol):
-    def write_narrative(self, story: str, values: dict[str, str]) -> str:
-        """Translate the user's own story. values maps each placeholder to what it stands for."""
+    def write_narrative(self, story: str, meanings: dict[str, str]) -> str:
+        """Translate the user's own story. meanings must come from drafts.meanings: no text a third party wrote."""
         ...
 
 

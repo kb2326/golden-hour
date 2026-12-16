@@ -26,6 +26,6 @@ class FakeAI:
         self._step("read_screenshot")
         return self.evidence.pop(0) if self.evidence else Evidence(id="", doc_type="other")
 
-    def write_narrative(self, story, values):
+    def write_narrative(self, story, meanings):
         self._step("write_narrative")
         return self.narrative

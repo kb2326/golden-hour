@@ -1,5 +1,6 @@
 """Turn text read from a screenshot into typed values. Unreadable means None, never a guess."""
 import re
+import unicodedata
 from datetime import datetime
 from decimal import Decimal, InvalidOperation
 
@@ -35,6 +36,17 @@ def timestamp(text) -> datetime | None:
         except ValueError:
             pass
     return None
+
+
+def name(text) -> str | None:
+    """A scammer picks their own payee name, so keep only name-like characters and cut it short."""
+    clean = "".join(c if c.isalnum() or unicodedata.category(c).startswith("M") or c in " .&'/-\u200c\u200d" else " " for c in str(text or ""))
+    return " ".join(clean.split())[:60].strip() or None
+
+
+def vpa(text) -> str | None:
+    found = re.fullmatch(r"[A-Za-z0-9._\-]{2,64}@[A-Za-z0-9.\-]{2,32}", str(text or "").strip())
+    return found.group() if found else None
 
 
 def items(text) -> list[str]:

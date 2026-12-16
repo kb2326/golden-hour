@@ -132,8 +132,8 @@ class Sarvam:
             log.warning("sarvam story output did not match the form")
             raise ProviderError("Could not understand the story. Please add a little more detail.") from None
 
-    def write_narrative(self, story: str, values: dict[str, str]) -> str:
-        known = "\n".join(f"  {name} stands for {value}" for name, value in values.items())
+    def write_narrative(self, story: str, meanings: dict[str, str]) -> str:
+        known = "\n".join(f"  {name} stands for {meaning}" for name, meaning in meanings.items())
         return self._chat("write the complaint", [
             {"role": "system", "content": WRITE_PROMPT.replace("{payments}", known)},
             {"role": "user", "content": story}])
@@ -158,6 +158,6 @@ class Sarvam:
         doc = str(r.get("doc_type") or "").strip().lower()
         return Evidence(id="", doc_type=doc if doc in DOC_TYPES else "other", amount_paise=parse.paise(r.get("amount")),
                         utr=parse.utr(r.get("utr")), paid_at=parse.timestamp(r.get("paid_at")),
-                        payee_vpa=r.get("payee_vpa") or None, payee_name=r.get("payee_name") or None,
+                        payee_vpa=parse.vpa(r.get("payee_vpa")), payee_name=parse.name(r.get("payee_name")),
                         phones=parse.items(r.get("phones")), links=parse.items(r.get("links")),
                         raw_text=str(r.get("message_text") or ""))
