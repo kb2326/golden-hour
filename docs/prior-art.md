@@ -24,3 +24,11 @@ None of these is shown deployed by a bank, NPCI or a UPI app.
 ## Source research
 - Ranked statements: `C:\Users\karth\Desktop\resume-latex\reports\Paytm hackathon open idea gaps.md`
 - Trust notes: `C:\Users\karth\Desktop\resume-latex\research_notes\Paytm hackathon open idea gaps\cross_cutting.md`
+
+## Update, 16 Dec 2026, 21:15: the "no AI agent after the scam" finding above was wrong
+
+A deeper search found three hackathon projects that already turn a victim's story into a 1930 script, a complaint and a bank letter:
+[Kavach](https://github.com/ashusnapx/hackathon) (also a worksheet for the police refund portal), [Fraud First Aid](https://github.com/kinnuworks/fraud-first-aid) (live voice agent, ten languages, reminders, Ombudsman complaint) and [Saathi 1930](https://github.com/JayanthMalladi/saathi-1930).
+A search of their code found no insurance claim help. The government's own refund portal (mrm-ncrp.mha.gov.in) has run since April 2026.
+
+Never claim "first" or "only". Our difference: inside a payment app, with the payment record and the policy, following the frozen money and the claim after day one.
