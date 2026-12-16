@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Golden Hour pitch</title>
+<meta name="claude:search" content="One-page hackathon pitch for Golden Hour, a scam help desk and fraud-insurance claim helper for UPI users. Eight short sections: team, problem, idea, market, why Paytm, regulation, pilot and needs, beside a real app screenshot. Prints on one A4 page.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+@page{size:A4;margin:0}
+:root{color-scheme:light;--ink:#14233a;--soft:#4b5a70;--teal:#0b565d;--tint:#e8f1f1;--sun:#f5a524;--line:#cfd9e2}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{margin:0;background:#fff;color:var(--ink);font:11.7px/1.38 Inter,"Segoe UI","Nirmala UI",system-ui,sans-serif}
+.page{width:210mm;min-height:296mm;margin:0 auto;display:flex;flex-direction:column}
+header{background:var(--teal);color:#fff;padding:6mm 11mm 4.5mm}
+h1{font-size:30px;line-height:1.05;margin:0 0 3px;letter-spacing:-.01em}
+header p{margin:0;font-size:14.5px;line-height:1.3}
+header .team{margin-top:5px;font-size:11.7px;color:#d3e6e6}
+.figs{display:grid;grid-template-columns:repeat(4,1fr);background:var(--sun)}
+.figs div{padding:2.2mm 4mm 2mm;border-left:1px solid #d98d10}
+.figs div:first-child{border:0;padding-left:11mm}
+.figs b{display:block;font-size:20px;line-height:1.1}
+.figs span{font-size:11px;line-height:1.25;display:block}
+main{display:grid;grid-template-columns:minmax(0,1fr) 51mm;gap:0 7mm;padding:4mm 11mm 0}
+sup{font-size:.72em;line-height:0}
+h2{font-size:13.5px;margin:0 0 2px;color:var(--teal)}
+section{padding:0 0 2.2mm}
+section p{margin:0 0 3px}
+ul{margin:0;padding-left:14px}
+li{margin-bottom:1.5px}
+figure{margin:0;display:flex;flex-direction:column;gap:2mm}
+figure img{width:100%;display:block;border:1px solid var(--line);border-radius:3mm}
+figcaption{font-size:10.8px;line-height:1.35;color:var(--soft)}
+.flow{display:grid;grid-template-columns:repeat(5,1fr);gap:2mm;margin:1.5mm 0 1mm}
+.flow div{background:var(--tint);border-radius:2mm;padding:1.6mm 2mm;font-size:10.9px;line-height:1.3}
+.flow b{display:block}
+.flow .code{background:var(--ink);color:#fff}
+.two{display:grid;grid-template-columns:1.35fr 1fr;gap:0 7mm;background:var(--tint);padding:3mm 11mm 0;margin-top:1mm;flex:1}
+footer{padding:2mm 11mm 3mm;font-size:9.2px;line-height:1.35;color:var(--soft)}
+footer a{color:inherit}
+@media screen and (max-width:800px){.page{width:auto}body{font-size:15px}header,main,.two,footer{padding-left:18px;padding-right:18px}main,.two{grid-template-columns:minmax(0,1fr)}.figs,.flow{grid-template-columns:1fr 1fr}.figs div:first-child{padding-left:4mm}figure{max-width:340px}h2{font-size:17px}.figs span,.flow div,figcaption,footer{font-size:13px}section{padding-bottom:14px}}
+</style>
+</head>
+<body>
+<div class="page">
+<header>
+  <h1>Golden Hour</h1>
+  <p>Scammed on UPI? Tell the story once, in Tamil, Hindi or English. Every complaint and the insurance claim is ready in minutes.</p>
+  <p class="team"><b>Team:</b> Golden Hour. Karthick Balaje (solo). <b>Theme:</b> Insurance: from afterthought to default (insurance at the moment of need).</p>
+</header>
+<div class="figs">
+  <div><b>₹22,495 crore</b><span>reported lost to cyber fraud in India in 2025 <sup>1</sup></span></div>
+  <div><b>51%</b><span>of surveyed UPI fraud victims filed no complaint anywhere <sup>2</sup></span></div>
+  <div><b>72 hours</b><span>to report a claim on Paytm’s own UPI fraud cover <sup>3</sup></span></div>
+  <div><b>₹2.50</b><span>AI cost for one full case, at list prices <sup>4</sup></span></div>
+</div>
+<main>
+  <div>
+    <section><h2>Customer and problem</h2>
+      <p>A UPI user, often older and more at ease in a regional language, who has just been tricked into paying. One in five families with a UPI user was hit in three years.<sup>2</sup></p>
+      <p><b>Today</b> they must work out five places alone while panicking: 1930, cybercrime.gov.in, the bank, the app and the insurer. Each wants the same facts in a different form. Meanwhile the money moves on and the claim window runs down.</p></section>
+    <section><h2>The idea</h2>
+      <p>An “I got scammed” button in the Paytm app. The user speaks and adds screenshots. Golden Hour builds one case file and prepares four papers: a 1930 call script, the cybercrime complaint, the bank dispute and the Payment Protect claim. If no money is lost yet, it names the scam, says what to do, and offers ₹30-a-year cover once.</p>
+      <div class="flow">
+        <div><b>AI hears</b>Tamil, Hindi, English speech</div>
+        <div><b>AI reads</b>receipts and chats</div>
+        <div class="code"><b>Code decides</b>totals, deadlines, cover rules</div>
+        <div><b>AI writes</b>the complaint in English</div>
+        <div class="code"><b>User confirms</b>each paper</div>
+      </div>
+      <p><b>AI is the core:</b> without it, a panicked story in spoken Tamil cannot become a correct English complaint. <b>But AI never decides or supplies a number.</b> Code blocks any AI text that contains a figure or ID of its own. The insurer, bank and police decide.</p></section>
+    <section><h2>Market and capture</h2>
+      <p><b>First segment:</b> Paytm users in Tamil- and Hindi-speaking homes. <b>Addressable:</b> 55.49 crore people are on UPI;<sup>5</sup> at ₹30 a year that is about ₹1,665 crore in premium. Paytm’s 8.5 crore monthly users<sup>6</sup> are about ₹255 crore of it.</p>
+      <p><b>Our 24-month target:</b> 3% of Paytm’s users, about 25 lakh covers and ₹7.6 crore premium a year. The premium is small. The larger prize is a user who stays because Paytm helped on their worst day.</p></section>
+  <section><h2>Why Paytm</h2>
+    <ul><li><b>It has the proof:</b> payment history confirms amount, time and UTR.</li>
+    <li><b>It has the cover:</b> Payment Protect with HDFC ERGO, for UPI on any app.<sup>3</sup></li>
+    <li><b>It has the moment:</b> the app is already in the victim’s hand.</li></ul></section>
+  <section><h2>First pilot: 45 days, Tamil and Hindi</h2>
+    <p>500 real fraud reports through Paytm Care. <b>The one number:</b> the share who file an official complaint within 24 hours. Target <b>70%</b>. At 50% or less we stop, because about 49% already complain today.<sup>2</sup> Safety check: zero wrong amounts or UTRs in an audited sample.</p></section>
+  </div>
+  <figure>
+    <img src="app.png" alt="Golden Hour result screen: timers, two payments totalling ₹12,000, cover up to ₹10,000, and four papers to check">
+    <figcaption><b>Working prototype, real AI output</b> from a Tamil story and two sample receipts, in seconds. Synthetic data.</figcaption>
+  </figure>
+</main>
+<div class="two">
+  <section><h2>Regulatory and partner route</h2>
+    <ul><li><b>Licence in place:</b> Paytm Insurance Broking, IRDAI direct broker, valid to Feb 2029.<sup>7</sup> Helping with claims is a listed broker function.</li>
+    <li><b>The user files:</b> we never submit to police, freeze money or promise a payout.</li>
+    <li><b>Privacy:</b> clear consent, masked logs, DPDP-ready before May 2027.</li>
+    <li><b>Open questions:</b> does the cover pay when the user approved the payment under deception? Can Paytm link to the 1930 system? How will RBI’s January 2027 compensation scheme treat a shared OTP?</li></ul></section>
+  <section><h2>What we need</h2>
+    <ul><li><b>People:</b> an app engineer, a fraud-care lead and a compliance reviewer, part time.</li>
+    <li><b>Budget:</b> about ₹1,250 of AI use for 500 cases, plus testing and hosting.</li>
+    <li><b>Data:</b> with consent, the user’s payment history and policy status.</li>
+    <li><b>Partners:</b> HDFC ERGO claims team, Sarvam (speech, language, vision), and an introduction to I4C, which runs 1930.</li></ul></section>
+</div>
+<footer>Sources: 1 Lok Sabha reply, via <a href="https://theprint.in/india/cybercrime-saw-24-spike-in-2025-indians-lost-rs-22495-crore-mainly-in-investment-scams/2859930">ThePrint</a>. 2 <a href="https://newsmeter.in/data-stories/51-percent-of-upi-fraud-victims-never-filed-a-complaint-localcircles-survey-750856">LocalCircles survey, 2025</a>, 32,000+ responses. 3 <a href="https://paytm.com/blog/payments/upi/paytm-upi-fraud-protection-plan">Paytm blog</a>. 4 Our measurement: 1 minute of speech, 2 screenshots, 2 text calls at <a href="https://docs.sarvam.ai/api/getting-started/pricing">Sarvam prices</a>, 16 Dec 2026. 5 <a href="https://pib.gov.in/PressReleasePage.aspx?PRID=2286608">PIB, June 2026</a>, users onboarded. 6 <a href="https://paytm.com/blog/investor-relations/paytm-q2-fy27-results-pat-225-crore-ebitda-rises-90-to-270-crore/">Paytm Q2 FY27</a>. 7 <a href="https://paytminsurance.co.in/our-policies/disclosures/">Paytm Insurance disclosures</a>. Market value and targets are our own estimates. Independent hackathon entry, not a Paytm or HDFC ERGO product.</footer>
+</div>
+</body>
+</html>

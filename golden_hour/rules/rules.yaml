@@ -1,0 +1,14 @@
+# Every number the engine uses. confidence: official_page | press_reported | single_source | guidance
+cover:
+  yearly_cap_rupees: {value: 10000, confidence: official_page, checked_on: 2026-12-16, source: "https://paytm.com/blog/payments/upi/paytm-upi-fraud-protection-plan"}
+  report_within_hours: {value: 72, confidence: official_page, checked_on: 2026-12-16, source: "https://paytm.com/blog/payments/upi/paytm-upi-fraud-protection-plan"}
+  decided_by: {value: "HDFC ERGO", confidence: official_page, checked_on: 2026-12-16, source: "https://paytm.com/blog/payments/upi/paytm-upi-fraud-protection-plan"}
+rbi:
+  starts_on: {value: "2027-01-01", confidence: press_reported, checked_on: 2026-12-16, source: "https://www.businesstoday.in/personal-finance/news/story/rbis-new-digital-fraud-compensation-rules-from-january-2027-how-victims-can-recover-up-to-rs25000-539435-2026-06-26"}
+  runs_for_years: {value: 1, confidence: press_reported, checked_on: 2026-12-16, source: "https://www.businesstoday.in/personal-finance/news/story/rbis-new-digital-fraud-compensation-rules-from-january-2027-how-victims-can-recover-up-to-rs25000-539435-2026-06-26"}
+  max_loss_rupees: {value: 50000, confidence: press_reported, checked_on: 2026-12-16, source: "https://upstox.com/news/personal-finance/latest-updates/rbi-s-digital-fraud-compensation-rules-2026-how-will-bank-customers-get-25-000-or-more-explained/article-195942/"}
+  share_percent: {value: 85, confidence: press_reported, checked_on: 2026-12-16, source: "https://thefederal.com/category/personal-finance/rbi-digital-fraud-rules-2027-who-can-claim-compensation-and-who-cant-249168"}
+  max_payout_rupees: {value: 25000, confidence: press_reported, checked_on: 2026-12-16, source: "https://thefederal.com/category/personal-finance/rbi-digital-fraud-rules-2027-who-can-claim-compensation-and-who-cant-249168"}
+  report_within_days: {value: 5, confidence: single_source, checked_on: 2026-12-16, source: "https://thefederal.com/category/personal-finance/rbi-digital-fraud-rules-2027-who-can-claim-compensation-and-who-cant-249168"}
+helpline:
+  first_minutes: {value: 60, confidence: guidance, checked_on: 2026-12-16, source: "Guidance only: the sooner 1930 is called, the better the chance of a freeze. Not an official deadline."}

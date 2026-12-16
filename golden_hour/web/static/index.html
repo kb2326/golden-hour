@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Golden Hour (prototype)</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <div class="bar">
+    <strong class="name">Golden Hour</strong><span class="tag">Prototype, sample data</span>
+    <div class="langs" role="group" aria-label="Language">
+      <button data-lang="ta">தமிழ்</button><button data-lang="hi">हिन्दी</button><button data-lang="en">English</button>
+    </div>
+  </div>
+  <a class="call" href="tel:1930"><span data-t="call"></span><b>1930</b></a>
+</header>
+
+<main>
+  <div class="col" id="input">
+    <h1 data-t="title"></h1>
+    <p class="ai" data-t="ai"></p>
+
+    <section>
+      <h2 data-t="tell"></h2>
+      <button id="mic" class="mic" aria-pressed="false"><i></i><span data-t="mic"></span></button>
+      <label class="sr" for="story" data-t="tell"></label>
+      <textarea id="story" rows="6" maxlength="6000"></textarea>
+    </section>
+
+    <section>
+      <h2 data-t="show"></h2>
+      <p class="hint" data-t="showHint"></p>
+      <label class="upload"><input id="files" type="file" accept="image/png,image/jpeg" multiple><span data-t="upload"></span></label>
+      <ul id="evidence"></ul>
+    </section>
+
+    <section>
+      <label for="claimed" class="q" data-t="claimed"></label>
+      <select id="claimed"><option value="" data-t="dontknow"></option><option value="false" data-t="no"></option><option value="true" data-t="yes"></option></select>
+    </section>
+
+    <p id="error" class="error" role="alert" hidden></p>
+    <button id="go" class="primary" data-t="go"></button>
+    <p class="hint" data-t="consent"></p>
+  </div>
+
+  <div class="col" id="result" aria-live="polite" hidden></div>
+</main>
+<footer><p data-t="foot"></p><label>Sample user: <select id="cover"><option value="true">has Payment Protect</option><option value="false">has no cover</option></select></label></footer>
+<script src="/static/app.js"></script>
+</body>
+</html>

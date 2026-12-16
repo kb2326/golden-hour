@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "sarvam": {
+      "command": "uvx",
+      "args": ["--env-file", ".env", "sarvam-mcp"]
+    }
+  }
+}

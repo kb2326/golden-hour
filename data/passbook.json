@@ -1,0 +1,12 @@
+{
+  "note": "Synthetic data. No real person, account or payment.",
+  "policy": {"active": true, "cover_left_rupees": 10000, "number": "DEMO-PP-0001"},
+  "payments": [
+    {"id": "p1", "rupees": 7000, "utr": "635012345671", "minutes_ago": 22, "payee_vpa": "refund.desk@demobank", "payee_name": "Refund Help Desk"},
+    {"id": "p2", "rupees": 450, "utr": "635012345672", "minutes_ago": 190, "payee_vpa": "anbu.stores@demobank", "payee_name": "Anbu Stores"},
+    {"id": "p3", "rupees": 1200, "utr": "634912345673", "minutes_ago": 1500, "payee_vpa": "citypower@demobank", "payee_name": "City Power Bill"},
+    {"id": "p4", "rupees": 85, "utr": "634912345674", "minutes_ago": 1620, "payee_vpa": "tea.corner@demobank", "payee_name": "Tea Corner"},
+    {"id": "p5", "rupees": 2500, "utr": "634812345675", "minutes_ago": 3100, "payee_vpa": "meena.r@demobank", "payee_name": "Meena R"},
+    {"id": "p6", "rupees": 320, "utr": "634712345676", "minutes_ago": 4600, "payee_vpa": "fresh.mart@demobank", "payee_name": "Fresh Mart"}
+  ]
+}
