@@ -183,13 +183,17 @@ const WHO = {bank: "Bank", insurer: "Insurer", police: "Police", other: "Other"}
 const SAID = {refused: "refused", accepted: "agreed", needs_document: "asked for a document", money_held: "money is on hold", unclear: "not clear"};
 const DAY = 20, ORDER = ["refund_request", "attach_to_claim", "ombudsman_complaint"];  // everyone's money first, then the claim
 
-/* the agent runs one step per request, so each step shows as it happens and a lost connection loses nothing */
+/* one request runs the agent until it needs the user; meanwhile we read the case, so each step shows as it happens.
+   The run lives on the server, so a lost connection loses nothing: "Continue" carries on from the last saved step. */
 let running = false;
 async function runAgent() {
   if (running) return;
-  running = true; fail();
-  try { while (last?.follow?.state === "working") { show(await api(`/${caseId}/agent/step`)); } } catch (e) { fail(e.message); }
-  running = false; render(last);
+  running = true; fail(); render(last);
+  const look = setInterval(async () => {
+    try { const c = await api(`/${caseId}`, {method: "GET"}); if (running && c.follow) show(c); } catch { /* the main request reports errors */ }
+  }, 400);
+  try { show(await api(`/${caseId}/agent/run`)); } catch (e) { fail(e.message); }
+  clearInterval(look); running = false; render(last);
 }
 function letterCard() {
   const name = el("span", {textContent: t("agUp")}), input = el("input", {type: "file", accept: "image/png,image/jpeg"});

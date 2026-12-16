@@ -191,15 +191,20 @@ def _messages(case: CaseFile) -> list[dict]:
     return out
 
 
-def step(case: CaseFile, ai: AI, now: datetime) -> None:
-    """Run exactly one step and save its result in the case."""
+def choose(case: CaseFile, ai: AI) -> str:
+    """Ask the AI for the next step. Nothing runs here."""
+    return ai.pick_step(_messages(case), [_schema(n) for n in _offered(case)])[0]
+
+
+def act(case: CaseFile, name: str, now: datetime) -> AgentStep | None:
+    """Check the AI's choice against the rules and, if it is allowed, run it. Safe to call twice with the same choice."""
     f = case.follow
     if f is None or f.state != "working":
-        return
+        return None
     offered = _offered(case)
-    name, _ = ai.pick_step(_messages(case), [_schema(n) for n in offered])
     if name == "finish" and name in offered:
-        return _stop(case, None)
+        _stop(case, None)
+        return None
     if name in offered:
         ok, result, shown = RUN[name](case, now)
         f.steps.append(AgentStep(tool=name, ran=True, ok=ok, result=result, shown=shown))
@@ -207,6 +212,7 @@ def step(case: CaseFile, ai: AI, now: datetime) -> None:
         f.steps.append(AgentStep(tool=name[:40], ok=False, result=f"Not possible now. Still open: {_unfinished(case) or 'nothing'}."))
     if len(f.steps) >= MAX_STEPS:
         _stop(case, _unfinished(case))
+    return f.steps[-1]
 
 
 def _stop(case: CaseFile, missing: str | None) -> None:
@@ -215,14 +221,19 @@ def _stop(case: CaseFile, missing: str | None) -> None:
     f.state = "waiting" if any(p.status == "waiting" for p in f.proposals) else "done"
 
 
+def is_waiting(case: CaseFile, kind: str) -> bool:
+    """Is this paper waiting for the user? Not while the agent is working, as it may still change its plan."""
+    f = case.follow
+    return bool(f and f.state != "working" and any(p.kind == kind and p.status == "waiting" for p in f.proposals))
+
+
 def answer(case: CaseFile, kind: str, yes: bool) -> bool:
     """The user's tap. This is the only way a paper is approved."""
-    if case.follow is None or case.follow.state == "working":
-        return False  # the agent may still change its plan
+    if not is_waiting(case, kind):
+        return False
     for p in case.follow.proposals:
-        if p.kind == kind and p.status == "waiting":
+        if p.kind == kind:
             p.status = "approved" if yes else "declined"
-            if case.follow.state == "waiting" and not any(x.status == "waiting" for x in case.follow.proposals):
-                case.follow.state = "done"
-            return True
-    return False
+    if not any(p.status == "waiting" for p in case.follow.proposals):
+        case.follow.state = "done"
+    return True

@@ -7,11 +7,14 @@ An agent that follows a UPI scam victim's money until the case is closed. It wor
 
 **AI understands, code decides, the user confirms.** AI hears, reads and writes. Plain code does all totals, deadlines, rules and matching, and blocks AI text that contains a number or ID of its own. The app never submits anything.
 
-**The agent** (`golden_hour/agent.py`) picks one tool at a time. Code decides which tools are on offer: it must look before it prepares, cannot repeat a step, and cannot stop while a route is open. It never sees letter text, amounts or IDs, and it has no tool that sends. A test makes 240 runs with random choices and checks that no open route is ever left out.
+**The agent** is a LangGraph graph (`golden_hour/flow.py`): choose → act → ask the user. It pauses until the user answers, for days if needed, and survives a restart. LangGraph stores only the position; the case has one true copy in our own table. `langchain-sarvam` is not used, because our Sarvam adapter already makes the same call.
+
+The rules are in `golden_hour/agent.py`. The AI picks one tool at a time. Code decides which tools are on offer: it must look before it prepares, cannot repeat a step, and cannot stop while a route is open. It never sees letter text, amounts or IDs, and it has no tool that sends. A test makes 240 runs with random choices and checks that no open route is ever left out.
 
 ## Run
 
 ```
+python -m venv .venv && .venv\Scripts\activate
 pip install -r requirements.txt
 copy .env.example .env        # then add your Sarvam key
 python -m uvicorn golden_hour.web.app:app --port 8017

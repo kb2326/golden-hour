@@ -15,7 +15,7 @@ def mask(text: str) -> str:
 
 class Store:
     def __init__(self, path: str):
-        self.db = sqlite3.connect(path, check_same_thread=False)
+        self.path, self.db = path, sqlite3.connect(path, check_same_thread=False)
         self.lock = threading.RLock()
         self.db.executescript("""create table if not exists cases(id text primary key, body text not null);
             create table if not exists audit(n integer primary key, at text, case_id text, event text, detail text);""")

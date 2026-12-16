@@ -156,10 +156,8 @@ def test_agent_flow_over_http():
     c.post(f"/api/cases/{cid}/analyse", json=STORY)
     case = letter().json()
     assert case["follow"]["state"] == "working" and case["follow"]["letters"][0]["outcome"] == "refused"
-    for _ in range(12):
-        case = c.post(f"/api/cases/{cid}/agent/step").json()
-        if case["follow"]["state"] != "working":
-            break
+    case = c.post(f"/api/cases/{cid}/agent/run").json()
+    assert case["follow"]["state"] == "waiting" and ("agent step", "check_frozen_money: done") in store.events(cid)
     assert [p["kind"] for p in case["follow"]["proposals"]] == ["attach_to_claim", "refund_request"]
     assert c.post(f"/api/cases/{cid}/agent/attach_to_claim/yes").json()["follow"]["proposals"][0]["status"] == "approved"
     assert c.post(f"/api/cases/{cid}/agent/attach_to_claim/yes").status_code == 404

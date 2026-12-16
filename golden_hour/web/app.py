@@ -11,6 +11,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from .. import agent, mockpay, money, pipeline
+from ..flow import CaseFlow
 from ..models import CaseFile
 from ..ports import AI, ProviderError
 from ..store import Store
@@ -40,6 +41,7 @@ def default_ai() -> AI:
 def create_app(ai: AI | None = None, store: Store | None = None, load=mockpay.load) -> FastAPI:
     load_dotenv()
     ai, store = ai or default_ai(), store or Store(os.environ.get("GOLDEN_HOUR_DB", "golden_hour.db"))
+    flow = CaseFlow(store, ai)
     app = FastAPI(title="Golden Hour (prototype)")
 
     @app.exception_handler(ProviderError)
@@ -111,6 +113,7 @@ def create_app(ai: AI | None = None, store: Store | None = None, load=mockpay.lo
         case.story, case.claimed_rbi_before, case.sample_has_cover = body.story, body.claimed_rbi_before, body.sample_has_cover
         case.sample_frozen, case.follow = body.sample_frozen, None
         store.save(case)
+        flow.reset(case_id)
         pipeline.understand(case, ai)
         return decide(case)
 
@@ -121,6 +124,7 @@ def create_app(ai: AI | None = None, store: Store | None = None, load=mockpay.lo
             raise HTTPException(404, "This payment is not waiting for you to check.")
         case.accepted_ids.append(payment_id)
         case.follow = None  # the total changes, so papers the agent made are out of date
+        flow.reset(case_id)
         store.log(case_id, "payment accepted by user", payment_id)
         return decide(case)
 
@@ -143,33 +147,24 @@ def create_app(ai: AI | None = None, store: Store | None = None, load=mockpay.lo
         found = agent.read_letter(ai, text)
         with store.edit(case_id) as case:
             agent.receive(case, found, day)
+        flow.reset(case_id)
         store.log(case_id, "letter read", f"{found.sender}: {found.outcome}")
         return case
 
-    @app.post("/api/cases/{case_id}/agent/step")
-    def agent_step(case_id: str) -> CaseFile:
-        case = need(case_id)
-        before = len(case.follow.steps) if case.follow else 0
-        agent.step(case, ai, money.now())
-        with store.lock:
-            now = store.get(case_id)
-            if now.follow is None or len(now.follow.steps) != before or len(now.follow.letters) != len(case.follow.letters):
-                return now  # another request moved the case on, so this step is dropped
-            now.follow = case.follow  # keep anything else that changed meanwhile
-            store.save(now)
-        if len(case.follow.steps) > before:
-            s = case.follow.steps[-1]
-            store.log(case_id, "agent step", f"{s.tool}: {'done' if s.ok else 'not allowed'}")
-        return now
+    @app.post("/api/cases/{case_id}/agent/run")
+    def agent_run(case_id: str) -> CaseFile:
+        """Works until the agent needs the user. The page reads the case meanwhile to show each step."""
+        need(case_id)
+        flow.run(case_id)
+        return need(case_id)
 
     @app.post("/api/cases/{case_id}/agent/{kind}/{reply}")
     def agent_answer(case_id: str, kind: str, reply: Literal["yes", "no"]) -> CaseFile:
         need(case_id)
-        with store.edit(case_id) as case:
-            if not agent.answer(case, kind, reply == "yes"):
-                raise HTTPException(404, "This paper is not waiting for you.")
+        if not flow.answer(case_id, kind, reply == "yes"):
+            raise HTTPException(404, "This paper is not waiting for you.")
         store.log(case_id, "agent paper " + ("approved" if reply == "yes" else "declined") + " by user", kind)
-        return case
+        return need(case_id)
 
     if STATIC.exists():
         app.mount("/static", StaticFiles(directory=STATIC), name="static")

@@ -5,7 +5,9 @@ import pytest
 
 from golden_hour import agent, mockcase
 from golden_hour.adapters.fakes import FakeAI
+from golden_hour.flow import CaseFlow
 from golden_hour.models import CaseFile, Letter, Policy
+from golden_hour.store import Store
 from tests.helpers import at, facts, pay
 
 NOW = at(2026, 12, 16, 20)
@@ -19,10 +21,16 @@ def case(outcome="refused", sender="bank", policy=COVER, frozen=True):
     return c
 
 
+def run(c, ai):
+    store = Store(":memory:")
+    store.save(c)
+    CaseFlow(store, ai, lambda: NOW).run(c.id)
+    c.follow = store.get(c.id).follow
+
+
 def play(c, *names):
     ai = FakeAI(actions=[(n, {}) for n in names])
-    while c.follow.state == "working":
-        agent.step(c, ai, NOW)
+    run(c, ai)
     return ai
 
 
@@ -88,9 +96,7 @@ def test_any_order_of_choices_prepares_every_open_route(policy, frozen):
         class Random(FakeAI):
             def pick_step(self, messages, tools):
                 return rng.choice(tools)["function"]["name"], {}
-        ai = Random()
-        while c.follow.state == "working":
-            agent.step(c, ai, NOW)
+        run(c, Random())
         got = set(kinds(c))
         assert c.follow.note == "" and got, seed
         assert ("refund_request" in got) is frozen and ("attach_to_claim" in got) is bool(policy)
@@ -157,7 +163,6 @@ def test_quote_must_be_in_the_letter():
 
 def test_no_approval_while_the_agent_is_working():
     c = case()
-    ai = FakeAI(actions=[(n, {}) for n in ("check_frozen_money", "prepare_refund_request")])
-    agent.step(c, ai, NOW)
-    agent.step(c, ai, NOW)
+    agent.act(c, "check_frozen_money", NOW)
+    agent.act(c, "prepare_refund_request", NOW)
     assert c.follow.state == "working" and agent.answer(c, "refund_request", True) is False

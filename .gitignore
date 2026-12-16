@@ -2,6 +2,7 @@
 __pycache__/
 .pytest_cache/
 *.db
+*.db-*
 .venv/
 .playwright-mcp/
 demo/
