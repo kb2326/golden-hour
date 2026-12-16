@@ -1,3 +1,5 @@
+import threading
+from concurrent.futures import ThreadPoolExecutor
 from datetime import timedelta
 
 import pytest
@@ -163,3 +165,28 @@ def test_agent_flow_over_http():
     assert c.post(f"/api/cases/{cid}/agent/attach_to_claim/yes").status_code == 404
     assert c.post(f"/api/cases/{cid}/agent/refund_request/maybe").status_code == 422
     assert ("agent paper approved by user", "attach_to_claim") in store.events(cid)
+
+
+def test_two_payments_accepted_at_the_same_moment_are_both_kept():
+    """The AI takes a second to write. A second tap in that time must not wipe out the first."""
+    both = threading.Barrier(2)
+
+    class Slow(FakeAI):
+        slow = False
+
+        def write_narrative(self, story, meanings):
+            if self.slow:
+                try:
+                    both.wait(timeout=1)  # hold the first request open until the second one is here too
+                except threading.BrokenBarrierError:
+                    pass
+            return super().write_narrative(story, meanings)
+    ai = Slow(facts(mentioned_amounts_paise=[7_000_00, 2_500_00]))
+    c, store, cid = client(ai)
+    waiting = [p["id"] for p in c.post(f"/api/cases/{cid}/analyse", json=STORY).json()["candidates"]]
+    assert len(waiting) >= 2
+    ai.slow = True
+    with ThreadPoolExecutor(2) as pool:
+        list(pool.map(lambda p: c.post(f"/api/cases/{cid}/payments/{p}/accept"), waiting[:2]))
+    saved = store.get(cid)
+    assert sorted(saved.accepted_ids) == sorted(waiting[:2]) and {p.id for p in saved.payments} == set(waiting[:2])

@@ -1,5 +1,6 @@
 """HTTP routes. Run: python -m uvicorn golden_hour.web.app:app"""
 import os
+import threading
 import uuid
 from pathlib import Path
 from typing import Literal
@@ -42,6 +43,7 @@ def create_app(ai: AI | None = None, store: Store | None = None, load=mockpay.lo
     load_dotenv()
     ai, store = ai or default_ai(), store or Store(os.environ.get("GOLDEN_HOUR_DB", "golden_hour.db"))
     flow = CaseFlow(store, ai)
+    deciding: dict[str, threading.Lock] = {}  # one decision at a time per case, as each one takes a second of AI work
     app = FastAPI(title="Golden Hour (prototype)")
 
     @app.exception_handler(ProviderError)
@@ -109,24 +111,27 @@ def create_app(ai: AI | None = None, store: Store | None = None, load=mockpay.lo
 
     @app.post("/api/cases/{case_id}/analyse")
     def analyse(case_id: str, body: Story) -> CaseFile:
-        case = need(case_id)
-        case.story, case.claimed_rbi_before, case.sample_has_cover = body.story, body.claimed_rbi_before, body.sample_has_cover
-        case.sample_frozen, case.follow = body.sample_frozen, None
-        store.save(case)
-        flow.reset(case_id)
-        pipeline.understand(case, ai)
-        return decide(case)
+        need(case_id)
+        with deciding.setdefault(case_id, threading.Lock()):
+            with store.edit(case_id) as case:
+                case.story, case.claimed_rbi_before, case.sample_has_cover = body.story, body.claimed_rbi_before, body.sample_has_cover
+                case.sample_frozen, case.follow = body.sample_frozen, None
+            flow.reset(case_id)
+            pipeline.understand(case, ai)
+            return decide(case)
 
     @app.post("/api/cases/{case_id}/payments/{payment_id}/accept")
     def accept(case_id: str, payment_id: str) -> CaseFile:
-        case = need(case_id)
-        if payment_id not in {p.id for p in case.candidates}:
-            raise HTTPException(404, "This payment is not waiting for you to check.")
-        case.accepted_ids.append(payment_id)
-        case.follow = None  # the total changes, so papers the agent made are out of date
-        flow.reset(case_id)
-        store.log(case_id, "payment accepted by user", payment_id)
-        return decide(case)
+        need(case_id)
+        with deciding.setdefault(case_id, threading.Lock()):
+            case = need(case_id)  # read again, as another tap may have finished while this one waited
+            if payment_id not in {p.id for p in case.candidates}:
+                raise HTTPException(404, "This payment is not waiting for you to check.")
+            case.accepted_ids.append(payment_id)
+            case.follow = None  # the total changes, so papers the agent made are out of date
+            flow.reset(case_id)
+            store.log(case_id, "payment accepted by user", payment_id)
+            return decide(case)
 
     @app.post("/api/cases/{case_id}/drafts/{channel}/confirm")
     def confirm(case_id: str, channel: str) -> CaseFile:

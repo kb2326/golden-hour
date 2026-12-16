@@ -229,7 +229,7 @@ None of these go to the police.
 
 | Pattern | What it means here | Why |
 |---|---|---|
-| **Workflow for the first filing, agent for what follows** (updated 16 Dec, 21:40) | The agent in `golden_hour/agent.py` handles replies, because what comes back and in what order cannot be fixed in advance. Code limits its choices. | Replies differ from case to case. |
+| **Workflow for the first filing, agent for what follows** (updated 16 Dec, 21:40) | The agent handles replies, because what comes back and in what order cannot be fixed in advance. It is a LangGraph graph (`golden_hour/flow.py`) that pauses until the user answers. The rules in `golden_hour/agent.py` limit its choices. | Replies differ from case to case. |
 | **Workflow** (prompt chaining with checks between steps), first filing only | Code runs fixed steps in a fixed order. AI fills in one step at a time; code checks each result before the next step. | Our steps never change order. Fixed steps are easier to test and explain than an AI that picks its own next action. |
 | **Claims intake (FNOL) pipeline** | capture → extract → validate → rules → human review → submit → track | This is the common shape of insurance claim intake: AI reads, rules and people decide. |
 | **Ports and adapters** | The core knows four small interfaces (hear, understand, read a screenshot, write). Sarvam sits behind them; tests use fakes. | A provider can be swapped or faked without touching the core. |
@@ -273,6 +273,9 @@ golden_hour/
   ports.py         SpeechToText, StoryReader, ScreenshotReader, NarrativeWriter
   adapters/        sarvam.py (real), fakes.py (tests and offline)
   pipeline.py      runs steps 3-6 in order
+  agent.py         the agent's tools and the rules that limit it
+  flow.py          the agent as a LangGraph graph: choose, act, ask the user
+  mockcase.py      simulated police and insurer replies
   mockpay.py       synthetic passbook and policy
   store.py         SQLite: cases + audit log
   web/             FastAPI routes + one static page

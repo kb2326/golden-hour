@@ -32,4 +32,4 @@ Rules and their sources are in `golden_hour/rules/rules.yaml`. The RBI values co
 
 Not built yet: waking the agent on a deadline. Today it wakes only when the user adds a reply.
 
-Design: `docs/2026-12-16-scam-help-desk-design.md`. Independent hackathon entry, not a Paytm or HDFC ERGO product.
+Design: `docs/2026-12-16-scam-help-desk-design.md`. System design study guide: `docs/study/system-design.html` (open it in a browser). Independent hackathon entry, not a Paytm or HDFC ERGO product.
