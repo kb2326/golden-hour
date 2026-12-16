@@ -3,7 +3,7 @@ from datetime import datetime
 from enum import Enum
 from typing import Literal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, field_serializer
 
 
 class ScamType(str, Enum):
@@ -62,6 +62,10 @@ class Payment(BaseModel):
     payee_vpa: str | None = None
     payee_name: str | None = None
     sources: set[Literal["passbook", "screenshot"]]
+
+    @field_serializer("sources")
+    def _in_order(self, sources):  # a set has no order, so saved and reloaded cases could differ
+        return sorted(sources)
 
 
 class Policy(BaseModel):
