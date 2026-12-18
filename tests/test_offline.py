@@ -34,7 +34,7 @@ def test_the_whole_demo_runs_offline_and_says_so():
     case = c.post(f"/api/cases/{cid}/agent/run").json()
     assert sorted(p["kind"] for p in case["follow"]["proposals"]) == ["attach_to_claim", "ombudsman_complaint", "refund_request"]
     assert {r["provider"] for r in store.calls()} == {"scripted"}
-    assert c.get("/api/health").json()["offline"] is True
+    assert TestClient(create_app(ScriptedAI(), store), client=("127.0.0.1", 50000)).get("/api/health").json()["offline"] is True
 
 
 def test_a_near_miss_is_understood_offline():

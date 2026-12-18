@@ -33,7 +33,7 @@ Or in a container: `docker build -t golden-hour .` then `docker run --env-file .
 
 ## Watching it run
 
-Every AI call writes one row to a call log: the job, model, prompt version, time taken, tokens, error reason and a code check of the answer, with the case as a hash. Never the story, a letter, an image or an answer. Field names follow OpenTelemetry's GenAI conventions, so the same rows can go to Langfuse or another tool later. `/health` shows speed, traffic, errors, agent runs in progress and AI cost per case, and flags anything that needs a person.
+Every AI call writes one row to a call log: the job, model, prompt version, time taken, tokens, error reason and a code check of the answer, with the case as a hash. Never the story, a letter, an image or an answer. Field names follow OpenTelemetry's GenAI conventions, so the same rows can go to Langfuse or another tool later. `/health` shows speed, traffic, errors, agent runs in progress and AI cost per case, and flags anything that needs a person. It opens only on the server itself; elsewhere, such as in a container, set `GOLDEN_HOUR_HEALTH_TOKEN` and open `/health#token=…`.
 
 When the server starts, it finishes any agent run that a stop cut short. A case can be opened again from its link (`#case=…`). That is for the demo only: anyone with the link can open the case, until there is a login.
 

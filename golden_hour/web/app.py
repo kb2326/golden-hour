@@ -1,5 +1,6 @@
 """HTTP routes. Run: python -m uvicorn golden_hour.web.app:app"""
 import os
+import secrets
 import threading
 import uuid
 from contextlib import asynccontextmanager
@@ -189,8 +190,20 @@ def create_app(ai: AI | None = None, store: Store | None = None, load=mockpay.lo
         """The page shows a banner when the answers are scripted and not from AI."""
         return {"offline": offline}
 
+    def operator_only(request: Request) -> None:
+        """Health shows traffic, errors and costs, for the people running the server. With GOLDEN_HOUR_HEALTH_TOKEN set,
+        the token is always needed (behind a proxy every visitor looks local). Without it, only this machine may look."""
+        token = os.environ.get("GOLDEN_HOUR_HEALTH_TOKEN", "")
+        if token:
+            if secrets.compare_digest(request.headers.get("x-health-token", ""), token):
+                return
+        elif request.client and request.client.host in {"127.0.0.1", "::1"}:
+            return
+        raise HTTPException(403, "The health page is only for the people running this server.")
+
     @app.get("/api/health")
-    def health_report():
+    def health_report(request: Request):
+        operator_only(request)
         return health.summary(store, running=flow.running_count(), offline=offline)
 
     if STATIC.exists():

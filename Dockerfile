@@ -2,6 +2,7 @@
 #   docker build -t golden-hour .
 #   docker run --env-file .env -p 8017:8017 -v golden-hour-data:/data golden-hour        live AI (needs SARVAM_API_KEY)
 #   docker run -p 8017:8017 golden-hour --offline                                         offline demo, clearly labelled
+# To see /health from outside the container, add -e GOLDEN_HOUR_HEALTH_TOKEN=<secret> and open /health#token=<secret>.
 FROM python:3.13-slim
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 GOLDEN_HOUR_DB=/data/golden_hour.db
 WORKDIR /app

@@ -4,6 +4,7 @@ import json
 
 import httpx
 import pytest
+from fastapi.testclient import TestClient
 
 from golden_hour import health, observe
 from golden_hour.adapters.fakes import FakeAI
@@ -12,6 +13,7 @@ from golden_hour.adapters.sarvam import Sarvam
 from golden_hour.models import Letter
 from golden_hour.ports import ProviderError
 from golden_hour.store import Store
+from golden_hour.web.app import create_app
 from tests.helpers import facts
 from tests.test_api import STORY, add, client, shots
 
@@ -106,8 +108,17 @@ def test_health_flags_errors_slowness_bad_answers_and_no_credit():
     assert h["jobs"]["read_story"]["errors"] == {"no_credit": 5}
 
 
-def test_health_api_and_page():
+def test_health_is_only_for_the_people_running_the_server(monkeypatch):
     c, store, cid = client(FakeAI())
-    assert c.get("/api/health").json()["status"] == "ok"
-    assert c.get("/api/about").json() == {"offline": False}
-    assert "Health" in c.get("/health").text
+    assert c.get("/api/health").status_code == 403  # not from this machine, and no token
+    monkeypatch.setenv("GOLDEN_HOUR_HEALTH_TOKEN", "op-secret")
+    assert c.get("/api/health", headers={"X-Health-Token": "wrong"}).status_code == 403
+    assert c.get("/api/health", headers={"X-Health-Token": "op-secret"}).json()["status"] == "ok"
+    assert c.get("/api/about").json() == {"offline": False}  # open: the container's health check uses it
+    assert "Health" in c.get("/health").text  # the page holds no data; it asks /api/health
+
+
+def test_this_machine_may_look_without_a_token():
+    store = Store(":memory:")
+    c = TestClient(create_app(FakeAI(), store), client=("127.0.0.1", 50000))
+    assert c.get("/api/health").status_code == 200

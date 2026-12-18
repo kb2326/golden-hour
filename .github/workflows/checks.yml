@@ -27,7 +27,8 @@ jobs:
       - run: docker build -t golden-hour .
       - name: The offline demo starts and answers
         run: |
-          docker run -d --name gh -p 8017:8017 golden-hour --offline
+          docker run -d --name gh -p 8017:8017 -e GOLDEN_HOUR_HEALTH_TOKEN=ci-only golden-hour --offline
           for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8017/api/about && break; sleep 1; done
           curl -fsS http://127.0.0.1:8017/api/about | grep -q '"offline":true'
-          curl -fsS http://127.0.0.1:8017/api/health | grep -q '"status"'
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8017/api/health)" = 403
+          curl -fsS -H 'X-Health-Token: ci-only' http://127.0.0.1:8017/api/health | grep -q '"status"'

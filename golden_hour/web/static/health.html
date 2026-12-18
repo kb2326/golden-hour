@@ -40,7 +40,12 @@ function el(tag, text, cls) { const n = document.createElement(tag); n.textConte
 function row(cells, head, numeric = []) { const tr = document.createElement("tr"); cells.forEach((c, i) => tr.append(el(head ? "th" : "td", c, numeric.includes(i) ? "n" : ""))); return tr; }
 async function load() {
   let h;
-  try { h = await (await fetch("/api/health")).json(); } catch { $("flags").replaceChildren(el("p", "The server did not answer.", "flag")); return; }
+  const token = (location.hash.match(/token=([^&]+)/) || [])[1];  // only needed when the server has a health token
+  try {
+    const r = await fetch("/api/health", token ? {headers: {"X-Health-Token": decodeURIComponent(token)}} : {});
+    if (r.status === 403) { $("flags").replaceChildren(el("p", "Open this page on the server itself, or add #token=… to the address.", "flag")); return; }
+    h = await r.json();
+  } catch { $("flags").replaceChildren(el("p", "The server did not answer.", "flag")); return; }
   $("flags").replaceChildren(...(h.flags.length ? h.flags.map((f) => el("p", f, "flag")) : [el("p", "Nothing needs a person right now.", "okay")]),
     ...(h.offline ? [el("p", "Offline demo: answers are scripted, not from AI.", "flag")] : []));
   const tile = (big, small) => { const d = el("div", "", "tile"); d.append(el("b", big), el("span", small)); return d; };
