@@ -341,6 +341,8 @@ All values now come from RBI's text, and `rules.yaml` marks them `rbi_text` with
 
 ## 6. Evals
 
+**Built on 18 Dec (`evals/`, see `evals/README.md`):** 32 tasks, smaller than the plan below. 12 stories (6 scam types, 4 not-fraud or near-miss, in Tamil, Hindi and English), 9 letters, 3 sample screenshots and 8 agent cases. Code graders only, 3 tries per task, scored by how many tasks pass all 3. Reference answers run in CI. No live scores yet: the AI account is out of credit. The cover and RBI cases below are unit tests in `tests/test_rules.py`.
+
 **Eval set v1, all synthetic and labelled as such:**
 - **18 scam cases:**
   - 6 scam types × 3 story languages (Tamil, Hindi, English);
@@ -460,5 +462,5 @@ The submission form needs a pitch file, a Drive demo link, a GitHub repo and the
 5. The demo includes a labelled Jan 2027 scenario, so the RBI line can be shown truthfully.
 6. Narratives use placeholders, and the digit guard is new work tonight.
 7. Everything is built from scratch for this hackathon (Karthick's decision, 16 Dec).
-8. Eval set: 18 scam cases plus 6 not-fraud cases plus rule unit tests.
+8. Eval set: 18 scam cases plus 6 not-fraud cases plus rule unit tests. (Built 18 Dec as 32 smaller tasks: see section 6.)
 9. The 22:45 cut-off rule.

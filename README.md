@@ -17,9 +17,25 @@ The rules are in `golden_hour/agent.py`. The AI picks one tool at a time. Code d
 python -m venv .venv && .venv\Scripts\activate
 pip install -r requirements.txt
 copy .env.example .env        # then add your Sarvam key
-python -m uvicorn golden_hour.web.app:app --port 8017
+python -m golden_hour         # http://127.0.0.1:8017, health at /health
+python -m golden_hour --offline   # backup for a demo with no wifi or no AI credit: fixed rules, labelled on every screen
 python -m pytest              # no key or network needed
 ```
+
+Or in a container: `docker build -t golden-hour .` then `docker run --env-file .env -p 8017:8017 golden-hour` (add `--offline` at the end for the backup).
+
+## Is the AI any good? Evals
+
+`python -m evals.run` runs 32 tasks: 12 stories in Tamil, Hindi and English, 9 letters, 3 screenshots and 8 agent cases. Each answer is graded by plain code, with yes or no checks: right amounts, nothing made up, the written account keeps to its placeholders, the quote is really in the letter, every open route is prepared, nothing sent without a yes. See `evals/README.md`.
+
+- Without `--ai live` it uses the reference answers. That proves the tasks and graders, and runs in CI on every push.
+- `python -m evals.run --ai live --yes` asks Sarvam, 3 tries per task, and reports how many tasks pass all 3. Without `--yes` it only shows the cost (about ₹14).
+
+## Watching it run
+
+Every AI call writes one row to a call log: the job, model, prompt version, time taken, tokens, error reason and a code check of the answer, with the case as a hash. Never the story, a letter, an image or an answer. Field names follow OpenTelemetry's GenAI conventions, so the same rows can go to Langfuse or another tool later. `/health` shows speed, traffic, errors, agent runs in progress and AI cost per case, and flags anything that needs a person.
+
+When the server starts, it finishes any agent run that a stop cut short. A case can be opened again from its link (`#case=…`). That is for the demo only: anyone with the link can open the case, until there is a login.
 
 ## What is real and what is mocked
 
@@ -30,6 +46,6 @@ python -m pytest              # no key or network needed
 
 Rules and their sources are in `golden_hour/rules/rules.yaml`. The RBI values come from RBI's own text ([RBI/2026-27/167](https://www.rbi.org.in/Scripts/BS_CircularIndexDisplay.aspx?Id=13543), paragraphs 4(15A), 76G to 76U and Annex II(1)). Not settled: whether the scheme covers a payment the victim was tricked into, without a threat or a stolen OTP. The app says "not clear" there.
 
-Not built yet: waking the agent on a deadline. Today it wakes only when the user adds a reply.
+Not built yet: a login, waking the agent on a deadline (today it wakes only when the user adds a reply), and live eval scores: the AI account is out of credit.
 
 Design: `docs/2026-12-16-scam-help-desk-design.md`. System design study guide: `docs/study/system-design.html` (open it in a browser). Independent hackathon entry, not a Paytm or HDFC ERGO product.
