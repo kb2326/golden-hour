@@ -1,0 +1,14 @@
+# The sample images in data/receipts. Receipt values come from data/receipts/truth.json, made with the images.
+
+- id: receipt-in-history
+  tier: regression
+  file: data/receipts/in_passbook.png
+
+- id: receipt-other-app
+  tier: regression
+  file: data/receipts/other_app.png
+
+- id: bank-letter-photo
+  tier: regression
+  file: data/receipts/bank_letter.png
+  expect: {words: ["cannot refund", "demo bank"]}

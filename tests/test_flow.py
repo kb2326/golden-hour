@@ -116,3 +116,30 @@ def test_saved_position_holds_no_personal_data(tmp_path):
     assert len(tables) >= 2 and b"635099887766" not in saved and b"fakebank" not in saved and b"Help Desk" not in saved
     f.answer("c", "refund_request", True), f.answer("c", "attach_to_claim", True)
     assert sum(con.execute(f"select count(*) from {t}").fetchone()[0] for t in tables) == 0  # cleaned up when done
+
+
+def test_a_server_stop_mid_run_is_finished_when_the_server_starts_again(tmp_path):
+    class Crash(FakeAI):
+        def pick_step(self, messages, tools):
+            if len(self.offered) == 2:
+                raise RuntimeError("the server stopped")
+            return super().pick_step(messages, tools)
+    db = tmp_path / "a.db"
+    f, store, _ = flow(db, ai=Crash(actions=[(n, {}) for n in FULL]))
+    store.save(case())
+    with pytest.raises(RuntimeError):
+        f.run("c")
+    assert store.get("c").follow.state == "working" and len(store.get("c").follow.steps) == 2
+
+    f, store, ai = flow(db, *FULL[2:])  # the new server
+    assert f.resume_stuck() == ["c"]
+    got = store.get("c").follow
+    assert got.state == "waiting" and kinds(store.get("c")) == ["attach_to_claim", "refund_request"]
+    assert [s.tool for s in got.steps] == list(FULL[:-1])  # nothing done twice
+    assert f.resume_stuck() == []  # nothing left part-way
+
+
+def test_one_broken_case_does_not_stop_the_others_resuming(tmp_path):
+    f, store, _ = flow(tmp_path / "a.db", ai=FakeAI(fail={"pick_step"}))
+    store.save(case())
+    assert f.resume_stuck() == [] and store.get("c").follow.state == "working"  # left for a person to see

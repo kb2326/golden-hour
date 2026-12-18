@@ -82,3 +82,4 @@ footer{color:var(--soft);font-size:14px;padding:4px 16px 28px}
 .steps b,.steps span{display:block}
 .working{font-weight:600;color:var(--act)}
 @media(prefers-reduced-motion:no-preference){.working{animation:p 1s infinite alternate}}
+.offline{max-width:1120px;width:calc(100% - 32px);margin:12px auto 0;padding:10px 14px;background:var(--sun-bg);border:2px solid var(--sun);border-radius:10px;font-weight:600}

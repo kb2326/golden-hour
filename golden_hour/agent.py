@@ -41,9 +41,13 @@ def _schema(name: str) -> dict:
     return {"type": "function", "function": {"name": name, "description": TOOLS[name], "parameters": {"type": "object", "properties": {}}}}
 
 
+def quote_in(quote: str, text: str) -> bool:
+    return " ".join(quote.split()).lower() in " ".join(text.split()).lower()
+
+
 def read_letter(ai: AI, text: str) -> Letter:
     letter = ai.read_letter(text)
-    if " ".join(letter.quote.split()).lower() not in " ".join(text.split()).lower():
+    if not quote_in(letter.quote, text):
         letter.quote = ""  # show only words that are really in the letter
     return letter
 

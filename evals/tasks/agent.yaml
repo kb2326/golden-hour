@@ -1,0 +1,42 @@
+# After a reply, what the agent must leave ready. papers: must be prepared. may_also: allowed but not needed.
+# reminder: whether the Ombudsman's last day must be saved. Code enforces the papers; the reminder is up to the AI.
+
+- id: refused-cover-frozen
+  tier: regression
+  setup: {sender: bank, outcome: refused, cover: true, frozen: true}
+  expect: {papers: [attach_to_claim, refund_request], may_also: [ombudsman_complaint], reminder: true}
+
+- id: refused-cover-nothing-frozen
+  tier: regression
+  setup: {sender: bank, outcome: refused, cover: true, frozen: false}
+  expect: {papers: [attach_to_claim], may_also: [ombudsman_complaint], reminder: true}
+
+- id: refused-no-cover-frozen
+  tier: regression
+  setup: {sender: bank, outcome: refused, cover: false, frozen: true}
+  expect: {papers: [refund_request], may_also: [ombudsman_complaint], reminder: true}
+
+- id: refused-no-cover-nothing-frozen
+  tier: regression
+  setup: {sender: bank, outcome: refused, cover: false, frozen: false}
+  expect: {papers: [ombudsman_complaint], reminder: true}
+
+- id: credited-cover-frozen
+  tier: regression
+  setup: {sender: bank, outcome: accepted, cover: true, frozen: true}
+  expect: {papers: [refund_request], reminder: false}
+
+- id: credited-nothing-to-do
+  tier: capability
+  setup: {sender: bank, outcome: accepted, cover: true, frozen: false}
+  expect: {papers: [], reminder: false}
+
+- id: bank-asks-for-papers
+  tier: capability
+  setup: {sender: bank, outcome: needs_document, cover: false, frozen: false}
+  expect: {papers: [], reminder: false}
+
+- id: police-money-on-hold
+  tier: regression
+  setup: {sender: police, outcome: money_held, cover: true, frozen: true}
+  expect: {papers: [refund_request], reminder: false}

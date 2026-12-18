@@ -13,9 +13,14 @@ from langgraph.checkpoint.sqlite import SqliteSaver
 from langgraph.graph import END, START, StateGraph
 from langgraph.types import Command, interrupt
 
-from . import agent, money
+import logging
+
+from . import agent, money, observe
 from .ports import AI
 from .store import Store
+
+
+log = logging.getLogger(__name__)
 
 
 class Position(TypedDict, total=False):
@@ -40,7 +45,8 @@ class CaseFlow:
 
     # ---- nodes
     def _choose(self, at: Position) -> Position:
-        return {"choice": agent.choose(self.store.get(at["case_id"]), self.ai)}
+        with observe.case(at["case_id"]):
+            return {"choice": agent.choose(self.store.get(at["case_id"]), self.ai)}
 
     def _act(self, at: Position) -> Position:
         with self.store.edit(at["case_id"]) as case:
@@ -83,6 +89,21 @@ class CaseFlow:
     def running(self, case_id: str) -> bool:
         lock = self._busy.get(case_id)
         return bool(lock and lock.locked())
+
+    def running_count(self) -> int:
+        return sum(lock.locked() for lock in list(self._busy.values()))
+
+    def resume_stuck(self) -> list[str]:
+        """At start-up: carry on any case the agent was part-way through when the server stopped.
+        Each node is safe to run twice, so a step that was half done is done once."""
+        done = []
+        for case_id in self.store.working_ids():
+            try:
+                self.run(case_id)
+                done.append(case_id)
+            except Exception:  # one bad case must not stop the others; it stays "working" for a person to see
+                log.exception("could not resume a case")
+        return done
 
     def paused(self, case_id: str) -> bool:
         return self.graph.get_state(self._config(case_id)).next == ("ask_user",)

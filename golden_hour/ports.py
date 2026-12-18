@@ -5,11 +5,11 @@ from .models import Evidence, Letter, StoryFacts
 
 
 class ProviderError(Exception):
-    """user_message is safe to show. Never put keys or raw responses in it."""
+    """user_message is safe to show. Never put keys or raw responses in it. reason is a short code for the call log."""
 
-    def __init__(self, user_message: str):
+    def __init__(self, user_message: str, reason: str = "provider_error"):
         super().__init__(user_message)
-        self.user_message = user_message
+        self.user_message, self.reason = user_message, reason
 
 
 class SpeechToText(Protocol):

@@ -27,6 +27,12 @@ def _keep_seen(values: list[str], seen: str) -> list[str]:
     return [v for v in dict.fromkeys(values) if _squash(v) and _squash(v) in seen]
 
 
+def unseen(values: list[str], story: str) -> list[str]:
+    """What the AI made up: values that are not in the story. The call log counts these."""
+    seen = _squash(story)
+    return [v for v in values if v not in _keep_seen([v], seen)]
+
+
 # "பின்" (PIN) is also the Tamil word for "after", so only "பின் நம்பர்" counts as a PIN
 OTP_OR_PIN = re.compile(r"\b(?:otp|u?pin)\b|o\.t\.p|ओटीपी|ओ\.टी\.पी|पिन|ஓடிபி|ஓ\.டி\.பி|பின்\s?நம்பர்", re.I)
 

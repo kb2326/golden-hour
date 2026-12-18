@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Golden Hour: health</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/style.css">
+<style>
+  .health{max-width:980px;margin:0 auto;padding:20px 16px 48px}
+  .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:14px 0}
+  .tile{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+  .tile b{display:block;font-size:26px;font-variant-numeric:tabular-nums}
+  .tile span{color:var(--soft);font-size:14px}
+  table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px}
+  th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}
+  th{font-weight:600;color:var(--soft)}
+  th.n,td.n{text-align:right}
+  .wrap{overflow-x:auto}
+  .flag{background:var(--sun-bg);border:1px solid var(--sun);color:var(--ink);border-radius:10px;padding:10px 12px;margin:8px 0}
+  .okay{background:var(--ok-bg);border:1px solid var(--ok);color:var(--ok);border-radius:10px;padding:10px 12px;margin:8px 0}
+  code{font-size:13px}
+</style>
+</head>
+<body>
+<header><div class="bar"><strong class="name">Golden Hour</strong><span class="tag">Health: AI calls on this server</span></div></header>
+<div class="health">
+  <p class="hint">From the call log. No story, letter, image or answer is stored: only which job ran, how long it took, whether it worked, and a code check of the answer. Refreshes every 10 seconds.</p>
+  <div id="flags"></div>
+  <div class="tiles" id="tiles"></div>
+  <h2>Each AI job</h2>
+  <div class="wrap"><table id="jobs"></table></div>
+  <h2>Last calls, in OpenTelemetry names</h2>
+  <div class="wrap"><table id="recent"></table></div>
+</div>
+<script>
+const $ = (id) => document.getElementById(id);
+const sec = (ms) => ms == null ? "–" : (ms / 1000).toFixed(1) + " s";
+function el(tag, text, cls) { const n = document.createElement(tag); n.textContent = text ?? ""; if (cls) n.className = cls; return n; }
+function row(cells, head, numeric = []) { const tr = document.createElement("tr"); cells.forEach((c, i) => tr.append(el(head ? "th" : "td", c, numeric.includes(i) ? "n" : ""))); return tr; }
+async function load() {
+  let h;
+  try { h = await (await fetch("/api/health")).json(); } catch { $("flags").replaceChildren(el("p", "The server did not answer.", "flag")); return; }
+  $("flags").replaceChildren(...(h.flags.length ? h.flags.map((f) => el("p", f, "flag")) : [el("p", "Nothing needs a person right now.", "okay")]),
+    ...(h.offline ? [el("p", "Offline demo: answers are scripted, not from AI.", "flag")] : []));
+  const tile = (big, small) => { const d = el("div", "", "tile"); d.append(el("b", big), el("span", small)); return d; };
+  $("tiles").replaceChildren(
+    tile(h.traffic.calls_last_hour, "AI calls in the last hour"),
+    tile((h.errors.rate * 100).toFixed(0) + "%", `failed, of the last ${h.errors.last_calls} calls`),
+    tile(h.saturation.agent_runs_now, "agent runs working now"),
+    tile(h.cost.per_case_rupees == null ? "–" : "₹" + h.cost.per_case_rupees.toFixed(2), `AI cost a case, ${h.cost.cases} cases`));
+  $("jobs").replaceChildren(row(["Job", "Calls", "Typical", "Slowest 5%", "Target", "Checks failed", "Errors", "Model", "Prompt"], true, [1, 2, 3, 4]),
+    ...Object.entries(h.jobs).map(([job, j]) => row([job, j.calls, sec(j.p50_ms), sec(j.p95_ms), sec(j.target_p95_ms),
+      `${j.checks_failed} of ${j.checks}`, Object.entries(j.errors).map(([k, v]) => `${k} ${v}`).join(", ") || "none", j.model || "–", j.prompt_version || "–"], false, [1, 2, 3, 4])));
+  $("recent").replaceChildren(row(["Span", "Time", "Status", "Tokens in / out", "Check", "Case"], true, [1]),
+    ...h.recent.map((s) => row([s.name, sec(s.duration_ms), s.status === "OK" ? "ok" : s.attributes["error.type"],
+      `${s.attributes["gen_ai.usage.input_tokens"] ?? "–"} / ${s.attributes["gen_ai.usage.output_tokens"] ?? "–"}`,
+      s.attributes["golden_hour.check"] ?? "–", s.attributes["golden_hour.case.ref"] || "–"], false, [1])));
+}
+load(); setInterval(load, 10000);
+</script>
+</body>
+</html>

@@ -165,3 +165,42 @@ def test_out_of_credit_sends_the_user_to_1930_not_to_retry():
     with pytest.raises(ProviderError) as e:
         ai.read_story("x")
     assert "1930" in e.value.user_message and "try again" not in e.value.user_message.lower()
+
+
+def test_a_busy_answer_is_retried_by_the_library_and_not_again_by_us():
+    answers, waits = [httpx.Response(503, json={}), chat("A caller took {TOTAL}.")], []
+    ai, seen = sarvam(lambda r: answers.pop(0))
+    ai.sleep = waits.append
+    assert ai.write_narrative("story", {"{TOTAL}": "₹7,000"}) == "A caller took {TOTAL}."
+    assert len(seen) == 2 and waits == []
+
+
+def test_a_dropped_connection_gets_one_more_try_after_a_wait():
+    answers, waits = [httpx.ConnectError("down"), chat("A caller took {TOTAL}.")], []
+
+    def handler(r):
+        a = answers.pop(0)
+        if isinstance(a, Exception):
+            raise a
+        return a
+    ai, seen = sarvam(handler)
+    ai.sleep = waits.append
+    assert ai.write_narrative("story", {"{TOTAL}": "₹7,000"}) == "A caller took {TOTAL}."
+    assert len(seen) == 2 and waits == [ai.retry_wait]
+
+
+def test_a_timeout_is_tried_twice_then_reported_with_its_reason():
+    def slow(r):
+        raise httpx.ReadTimeout("slow", request=r)
+    ai, seen = sarvam(slow)
+    with pytest.raises(ProviderError) as e:
+        ai.transcribe(b"x", "a.webm")
+    assert len(seen) == 2 and e.value.reason == "timeout"
+
+
+@pytest.mark.parametrize("status, reason", [(402, "no_credit"), (401, "http_401"), (400, "http_400")])
+def test_errors_that_waiting_cannot_fix_are_not_retried(status, reason):
+    ai, seen = sarvam(lambda r: httpx.Response(status, json={"error": {"message": "no"}}))
+    with pytest.raises(ProviderError) as e:
+        ai.read_story("x")
+    assert len(seen) == 1 and e.value.reason == reason

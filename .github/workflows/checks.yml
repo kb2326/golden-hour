@@ -1,0 +1,33 @@
+# On every push: the tests, the evals with the reference answers (free, no AI key), and the container build.
+# Live evals are never run here: they cost credit and need the key, so they are run by hand with --yes.
+name: checks
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: python -m pytest -q
+      - run: python -m evals.run --ai fake --trials 1
+  container:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t golden-hour .
+      - name: The offline demo starts and answers
+        run: |
+          docker run -d --name gh -p 8017:8017 golden-hour --offline
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8017/api/about && break; sleep 1; done
+          curl -fsS http://127.0.0.1:8017/api/about | grep -q '"offline":true'
+          curl -fsS http://127.0.0.1:8017/api/health | grep -q '"status"'

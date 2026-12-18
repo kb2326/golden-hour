@@ -2,6 +2,7 @@
 import os
 import threading
 import uuid
+from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Literal
 
@@ -11,7 +12,8 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from .. import agent, mockpay, money, pipeline
+from .. import agent, health, mockpay, money, observe, pipeline
+from ..adapters.observed import ObservedAI
 from ..flow import CaseFlow
 from ..models import CaseFile
 from ..ports import AI, ProviderError
@@ -29,6 +31,9 @@ class Story(BaseModel):
 
 
 def default_ai() -> AI:
+    if os.environ.get("GOLDEN_HOUR_OFFLINE") == "1":
+        from ..adapters.scripted import ScriptedAI
+        return ScriptedAI()
     if os.environ.get("GOLDEN_HOUR_FAKE") == "1":
         from ..adapters.fakes import FakeAI
         return FakeAI()
@@ -41,16 +46,24 @@ def default_ai() -> AI:
 
 def create_app(ai: AI | None = None, store: Store | None = None, load=mockpay.load) -> FastAPI:
     load_dotenv()
-    ai, store = ai or default_ai(), store or Store(os.environ.get("GOLDEN_HOUR_DB", "golden_hour.db"))
+    store = store or Store(os.environ.get("GOLDEN_HOUR_DB", "golden_hour.db"))
+    ai = ObservedAI(ai or default_ai(), store)  # every AI call goes into the call log
+    offline = ai.provider == "scripted"
     flow = CaseFlow(store, ai)
     deciding: dict[str, threading.Lock] = {}  # one decision at a time per case, as each one takes a second of AI work
-    app = FastAPI(title="Golden Hour (prototype)")
+    @asynccontextmanager
+    async def lifespan(_: FastAPI):
+        threading.Thread(target=flow.resume_stuck, daemon=True, name="resume-stuck").start()  # finish work a stop cut short
+        yield
+
+    app = FastAPI(title="Golden Hour (prototype)", lifespan=lifespan)
 
     @app.exception_handler(ProviderError)
     def provider_error(_: Request, e: ProviderError):
         return JSONResponse({"detail": e.user_message}, status_code=502)
 
     def need(case_id: str) -> CaseFile:
+        observe.set_case(case_id)  # AI calls in this request are counted for this case
         case = store.get(case_id)
         if not case:
             raise HTTPException(404, "This case was not found.")
@@ -171,12 +184,25 @@ def create_app(ai: AI | None = None, store: Store | None = None, load=mockpay.lo
         store.log(case_id, "agent paper " + ("approved" if reply == "yes" else "declined") + " by user", kind)
         return need(case_id)
 
+    @app.get("/api/about")
+    def about():
+        """The page shows a banner when the answers are scripted and not from AI."""
+        return {"offline": offline}
+
+    @app.get("/api/health")
+    def health_report():
+        return health.summary(store, running=flow.running_count(), offline=offline)
+
     if STATIC.exists():
         app.mount("/static", StaticFiles(directory=STATIC), name="static")
 
         @app.get("/")
         def page():
             return FileResponse(STATIC / "index.html")
+
+        @app.get("/health")
+        def health_page():
+            return FileResponse(STATIC / "health.html")
 
     return app
 
