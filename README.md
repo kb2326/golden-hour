@@ -45,7 +45,7 @@ git clone https://github.com/kb2326/golden-hour.git
 cd golden-hour
 python -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
+pip install -r requirements.txt    # every version is fixed
 python -m golden_hour --offline    # then open http://127.0.0.1:8017
 ```
 
@@ -74,7 +74,7 @@ Each one is explained, with the options I turned down, in [docs/ARCHITECTURE.md]
 ## How it is checked
 
 ```bash
-python -m pytest                              # 185 tests, no key or network
+python -m pytest                              # 189 tests, no key or network
 python -m evals.run --ai fake --trials 1      # 32 AI tasks with the reference answers, free
 python -m evals.run --ai live                 # shows what a live run would cost, sends nothing
 ```
@@ -82,7 +82,7 @@ python -m evals.run --ai live                 # shows what a live run would cost
 - **Tests check the code.** One makes 240 agent runs with random choices and fails if any open route is left out.
 - **Evals check the AI**: 12 stories, 9 letters, 3 screenshots and 8 agent cases, all graded by plain code. A live task counts only if it passes 3 times out of 3. See [evals/README.md](evals/README.md).
 - **There are no live scores yet.** The AI account ran out of credit. The reference answers prove that the tasks and graders work. They say nothing about how good the AI is.
-- **Every push** runs the tests, the evals with reference answers, and a container that must start and answer.
+- **Every push** runs a code check (Ruff), the tests, the evals with reference answers, and a container that must start and answer.
 
 `/health` shows speed, errors, agent runs and AI cost per case. The call log behind it never stores a story, a letter or an answer.
 
@@ -94,15 +94,24 @@ python -m evals.run --ai live                 # shows what a live run would cost
 | Matching, rules, guard, audit log, agent, approvals | Money on hold, claim status, "day 20", buying cover |
 | Every rule value and official portal address, each checked at its source | Filing with 1930, the portal, the bank or the insurer |
 
-An earlier version of the agent ran with live AI; that is the screen in the [one-page pitch](docs/pitch/golden-hour-pitch.pdf). The LangGraph version here has run only with the offline rules and the reference answers.
+An earlier version of the agent ran with live AI; that is the screen in the [one-page pitch](docs/pitch/golden-hour-pitch.pdf). The LangGraph version here has run only with the offline rules and the reference answers, because the AI account has no credit left.
 
 Every rule value has its source, paragraph and date in [`rules.yaml`](golden_hour/rules/rules.yaml). One point is open: whether [RBI's compensation scheme](https://www.rbi.org.in/Scripts/BS_CircularIndexDisplay.aspx?Id=13543), which starts on 1 January 2027, covers a payment the victim was tricked into making. The app says "not clear" there. This is not legal advice.
+
+## Known limits
+
+- **The papers are in English.** Someone who told the story in Tamil or Hindi may not be able to check them.
+- **The guard checks numbers, not facts.** The AI could still write a false sentence that has no number in it. The user has to catch it.
+- **If the AI takes a scam for a failed payment,** the user gets no police complaint and has no button to correct it.
+- **With live AI, your story and screenshots go to Sarvam.** An OTP or card number in the story is not masked.
+
+All of them, with what I would do about each, are in [Weak points](docs/ARCHITECTURE.md#weak-points).
 
 ## Not built yet
 
 - A login. Today anyone with a case link can open the case, so do not put real data in it.
-- Encryption, and a rule for deleting old cases.
-- Waking the agent when a deadline is near. It wakes only when you add a reply.
+- Encryption, limits on use, and a rule for deleting old cases.
+- Waking the agent when a deadline is near or when nobody replies. It wakes only when you add a reply.
 - Live eval scores, a second AI provider and a cost limit per case.
 
 ## Where to look
