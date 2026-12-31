@@ -11,7 +11,7 @@ from golden_hour.models import CaseKind
 from golden_hour.models import Evidence, Letter
 from golden_hour.store import Store, mask
 from golden_hour.web.app import create_app
-from tests.helpers import facts, shot
+from tests.helpers import at, facts, shot
 
 PNG = b"\x89PNG\r\n\x1a\nfake"
 STORY = {"story": "Someone called about a refund and I paid them twice.", "claimed_rbi_before": False}
@@ -36,12 +36,15 @@ def add(c, cid, n=1):
         assert c.post(f"/api/cases/{cid}/screenshots", files={"file": ("r.png", PNG, "image/png")}).status_code == 200
 
 
-def test_full_loss_flow():
+@pytest.mark.parametrize("today, rbi", [(at(2026, 12, 18, 12), "not_applicable"), (at(2027, 1, 5, 12), "unclear")])
+def test_full_loss_flow(monkeypatch, today, rbi):
+    """RBI's scheme covers payments from 1 Jan 2027, so the date is fixed here and both sides of it are checked."""
+    monkeypatch.setattr(money, "now", lambda: today)
     c, store, cid = client(FakeAI(evidence=shots()))
     add(c, cid, 2)
     case = c.post(f"/api/cases/{cid}/analyse", json=STORY).json()
     assert case["total_paise"] == 12_000_00 and case["cover"]["limit_paise"] == 10_000_00
-    assert [d["status"] for d in case["drafts"]] == ["draft"] * 5 and case["rbi"]["status"] == "not_applicable"
+    assert [d["status"] for d in case["drafts"]] == ["draft"] * 5 and case["rbi"]["status"] == rbi
     case = c.post(f"/api/cases/{cid}/drafts/1930/confirm").json()
     assert [d["status"] for d in case["drafts"]] == ["confirmed"] + ["draft"] * 4
     assert c.get(f"/api/cases/{cid}").json() == case and not case["show_cover_card"]

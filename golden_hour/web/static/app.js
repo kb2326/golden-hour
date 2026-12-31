@@ -2,7 +2,7 @@
 const T = {
   en: {offline:"Offline demo: these answers come from fixed rules, not from AI. Everything after them is the real app.",keep:"To come back to this case, keep this page’s link. Anyone with the link can open the case.",gone:"That case was not found. You can start a new one.",
     agT:"Got a reply later? Show it to the agent",agH:"Add a photo of a letter from your bank, insurer or the police. The agent reads it and works out what to do next. In this demo it counts as day {x}.",agUp:"Choose the letter",agRead:"Reading the letter…",agDay:"Day {x}: a reply came",agWork:"The agent is working…",agMore:"Continue",agAsk:"Waiting for your yes",agDone:"The agent has finished for now",
-    agYes:"Yes, send this",agMine:"Yes, I will submit it",agNo:"No",agSent:"You approved it. Demo: nothing was really sent.",agYou:"Ready. Only you can submit it.",agOff:"You said no",agDemo:"The AI’s choices are live. Replies from the police portal and the insurer are simulated.",agSave:"Reminder",agStop:"The AI tried a step that our rules do not allow",
+    agYes:"Yes, send this",agMine:"Yes, I will submit it",agNo:"No",agSent:"You approved it. Demo: nothing was really sent.",agYou:"Ready. Only you can submit it.",agOff:"You said no",agLive:"The AI’s choices are live.",agDemo:"Replies from the police portal and the insurer are simulated.",agSave:"Reminder",agStop:"The AI tried a step that our rules do not allow",
     call:"Lost money just now? Call first",title:"I got scammed. Help me act now.",ai:"This helper is AI. It prepares your papers. You check and send them.",
     tell:"1. Tell us what happened",mic:"Tap and speak",stop:"Stop",hearing:"Writing down what you said…",show:"2. Add screenshots",
     showHint:"Payment receipts, chats or a notice you were sent.",upload:"Choose screenshots",claimed:"Have you ever claimed RBI fraud compensation?",
@@ -16,7 +16,7 @@ const T = {
   hi: {offline:"ऑफ़लाइन डेमो: ये जवाब तय नियमों से हैं, AI से नहीं। इसके बाद का सब असली ऐप है।",keep:"इस केस पर लौटने के लिए इस पेज का लिंक संभालकर रखें। जिसके पास यह लिंक है, वह केस खोल सकता है।",gone:"वह केस नहीं मिला। आप नया शुरू कर सकते हैं।",
     y_check_frozen_money:"हो सकता है पुलिस ने कुछ पैसा समय पर रोक लिया हो।",y_get_claim_status:"बीमा हो, तो कंपनी किसी काग़ज़ का इंतज़ार कर रही हो सकती है।",y_check_deadlines:"जवाब आने से कोई समय सीमा शुरू हो सकती है।",y_attach_letter_to_claim:"बीमा कंपनी को बैंक का लिखित इनकार चाहिए। यही पत्र वह सबूत है।",y_prepare_refund_request:"रुका हुआ पैसा अपने आप वापस नहीं आता। आपको माँगना पड़ता है।",y_prepare_ombudsman_complaint:"बैंक मना करे, तो RBI लोकपाल से मुफ़्त शिकायत कर सकते हैं।",y_set_reminder:"लोकपाल की एक आख़िरी तारीख़ है।",
     agT:"बाद में जवाब आया? एजेंट को दिखाएँ",agH:"बैंक, बीमा कंपनी या पुलिस के पत्र की फ़ोटो जोड़ें। एजेंट पढ़कर अगला कदम तय करता है। इस डेमो में यह दिन {x} माना जाता है।",agUp:"पत्र चुनें",agRead:"पत्र पढ़ा जा रहा है…",agDay:"दिन {x}: जवाब आया",agWork:"एजेंट काम कर रहा है…",agMore:"जारी रखें",agAsk:"आपकी हाँ का इंतज़ार है",agDone:"एजेंट का काम अभी के लिए पूरा",
-    agYes:"हाँ, भेजें",agMine:"हाँ, मैं जमा करूँगा/करूँगी",agNo:"नहीं",agSent:"आपने मंज़ूरी दी। डेमो: असल में कुछ नहीं भेजा गया।",agYou:"तैयार है। इसे सिर्फ़ आप जमा कर सकते हैं।",agOff:"आपने मना किया",agDemo:"AI के फ़ैसले असली हैं। पुलिस पोर्टल और बीमा कंपनी के जवाब नक़ली (डेमो) हैं।",agSave:"याद दिलाएँगे",agStop:"AI का एक कदम नियमों ने रोक दिया",s_upi_app:"UPI ऐप में शिकायत करें",
+    agYes:"हाँ, भेजें",agMine:"हाँ, मैं जमा करूँगा/करूँगी",agNo:"नहीं",agSent:"आपने मंज़ूरी दी। डेमो: असल में कुछ नहीं भेजा गया।",agYou:"तैयार है। इसे सिर्फ़ आप जमा कर सकते हैं।",agOff:"आपने मना किया",agLive:"AI के फ़ैसले असली हैं।",agDemo:"पुलिस पोर्टल और बीमा कंपनी के जवाब नक़ली (डेमो) हैं।",agSave:"याद दिलाएँगे",agStop:"AI का एक कदम नियमों ने रोक दिया",s_upi_app:"UPI ऐप में शिकायत करें",
     g_check_frozen_money:"रुका हुआ पैसा देखा",g_get_claim_status:"बीमा क्लेम देखा",g_check_deadlines:"समय सीमा देखी",g_attach_letter_to_claim:"पत्र को क्लेम के लिए तैयार किया",g_prepare_refund_request:"पैसे वापसी का अनुरोध तैयार किया",g_prepare_ombudsman_complaint:"RBI लोकपाल की शिकायत तैयार की",g_set_reminder:"तारीख़ याद रखी",
     p_attach_to_claim:"बैंक का इनकार बीमा कंपनी को भेजें",p_refund_request:"रुका हुआ पैसा वापस माँगें",p_ombudsman_complaint:"RBI लोकपाल से शिकायत",o_refused:"मना किया",o_accepted:"मान लिया",o_needs_document:"और काग़ज़ माँगे",o_money_held:"पैसा रोका गया है",o_unclear:"साफ़ नहीं",w_bank:"बैंक",w_insurer:"बीमा कंपनी",w_police:"पुलिस",w_other:"अन्य",
     call:"अभी पैसे गए? पहले फ़ोन करें",title:"मेरे साथ ठगी हुई है। अभी मदद चाहिए।",ai:"यह सहायक AI है। यह आपके काग़ज़ तैयार करता है। जाँचना और भेजना आपका काम है।",
@@ -35,7 +35,7 @@ const T = {
   ta: {offline:"ஆஃப்லைன் டெமோ: இந்தப் பதில்கள் நிலையான விதிகளிலிருந்து வருகின்றன, AI-இலிருந்து அல்ல. அதன் பிறகு உள்ள அனைத்தும் உண்மையான ஆப்.",keep:"இந்த வழக்குக்குத் திரும்ப வர, இந்தப் பக்கத்தின் இணைப்பை வைத்துக்கொள்ளுங்கள். இணைப்பு உள்ள எவரும் வழக்கைத் திறக்கலாம்.",gone:"அந்த வழக்கு கிடைக்கவில்லை. புதிதாகத் தொடங்கலாம்.",
     y_check_frozen_money:"காவல்துறை கொஞ்சம் பணத்தை நேரத்தில் முடக்கியிருக்கலாம்.",y_get_claim_status:"காப்பீடு இருந்தால், நிறுவனம் ஏதாவது ஆவணத்துக்காகக் காத்திருக்கலாம்.",y_check_deadlines:"பதில் வந்ததும் ஒரு கால வரம்பு தொடங்கலாம்.",y_attach_letter_to_claim:"வங்கி மறுத்ததற்கான எழுத்துப்பூர்வ ஆதாரம் காப்பீட்டு நிறுவனத்துக்குத் தேவை. இந்தக் கடிதமே அந்த ஆதாரம்.",y_prepare_refund_request:"முடக்கப்பட்ட பணம் தானாகத் திரும்பி வராது. நீங்கள்தான் கேட்க வேண்டும்.",y_prepare_ombudsman_complaint:"வங்கி மறுத்தால், RBI குறைதீர்ப்பாளரிடம் இலவசமாகப் புகார் செய்யலாம்.",y_set_reminder:"குறைதீர்ப்பாளரிடம் செல்ல ஒரு கடைசி நாள் உண்டு.",
     agT:"பிறகு பதில் வந்ததா? ஏஜென்டிடம் காட்டுங்கள்",agH:"வங்கி, காப்பீட்டு நிறுவனம் அல்லது காவல்துறை அனுப்பிய கடிதத்தின் படத்தைச் சேர்க்கவும். ஏஜென்ட் படித்து, அடுத்து என்ன செய்வது என்று முடிவு செய்யும். இந்த டெமோவில் இது {x}-ஆம் நாள்.",agUp:"கடிதத்தைத் தேர்ந்தெடுக்கவும்",agRead:"கடிதத்தைப் படிக்கிறோம்…",agDay:"நாள் {x}: பதில் வந்தது",agWork:"ஏஜென்ட் வேலை செய்கிறது…",agMore:"தொடரவும்",agAsk:"உங்கள் சம்மதத்திற்காகக் காத்திருக்கிறது",agDone:"ஏஜென்ட் இப்போதைக்கு முடித்தது",
-    agYes:"ஆம், அனுப்பு",agMine:"ஆம், நானே சமர்ப்பிக்கிறேன்",agNo:"வேண்டாம்",agSent:"நீங்கள் சம்மதித்தீர்கள். டெமோ: உண்மையில் எதுவும் அனுப்பப்படவில்லை.",agYou:"தயார். இதை நீங்கள் மட்டுமே சமர்ப்பிக்க முடியும்.",agOff:"வேண்டாம் என்றீர்கள்",agDemo:"AI எடுக்கும் முடிவுகள் உண்மையானவை. காவல்துறை போர்ட்டல், காப்பீட்டு நிறுவனத்தின் பதில்கள் டெமோவுக்கானவை.",agSave:"நினைவூட்டல்",agStop:"AI எடுத்த ஒரு படியை எங்கள் விதிகள் தடுத்தன",s_upi_app:"UPI செயலியில் புகார்",
+    agYes:"ஆம், அனுப்பு",agMine:"ஆம், நானே சமர்ப்பிக்கிறேன்",agNo:"வேண்டாம்",agSent:"நீங்கள் சம்மதித்தீர்கள். டெமோ: உண்மையில் எதுவும் அனுப்பப்படவில்லை.",agYou:"தயார். இதை நீங்கள் மட்டுமே சமர்ப்பிக்க முடியும்.",agOff:"வேண்டாம் என்றீர்கள்",agLive:"AI எடுக்கும் முடிவுகள் உண்மையானவை.",agDemo:"காவல்துறை போர்ட்டல், காப்பீட்டு நிறுவனத்தின் பதில்கள் டெமோவுக்கானவை.",agSave:"நினைவூட்டல்",agStop:"AI எடுத்த ஒரு படியை எங்கள் விதிகள் தடுத்தன",s_upi_app:"UPI செயலியில் புகார்",
     g_check_frozen_money:"முடக்கப்பட்ட பணத்தைப் பார்த்தது",g_get_claim_status:"காப்பீட்டு கிளைமைப் பார்த்தது",g_check_deadlines:"கடைசி நாட்களைப் பார்த்தது",g_attach_letter_to_claim:"கடிதத்தைக் கிளைமுக்குத் தயார் செய்தது",g_prepare_refund_request:"பணத்தைத் திரும்பக் கேட்கும் மனுவைத் தயார் செய்தது",g_prepare_ombudsman_complaint:"RBI குறைதீர்ப்பாளர் புகாரைத் தயார் செய்தது",g_set_reminder:"கடைசி நாளைக் குறித்து வைத்தது",
     p_attach_to_claim:"வங்கியின் மறுப்பைக் காப்பீட்டு நிறுவனத்துக்கு அனுப்புங்கள்",p_refund_request:"முடக்கப்பட்ட பணத்தைத் திரும்பக் கேளுங்கள்",p_ombudsman_complaint:"RBI குறைதீர்ப்பாளரிடம் புகார்",o_refused:"மறுத்தது",o_accepted:"ஏற்றது",o_needs_document:"மேலும் ஆவணம் கேட்டது",o_money_held:"பணம் முடக்கப்பட்டுள்ளது",o_unclear:"தெளிவில்லை",w_bank:"வங்கி",w_insurer:"காப்பீட்டு நிறுவனம்",w_police:"காவல்துறை",w_other:"மற்றவை",
     call:"இப்போதுதான் பணம் போனதா? முதலில் அழையுங்கள்",title:"நான் ஏமாற்றப்பட்டேன். இப்போதே உதவுங்கள்.",ai:"இந்த உதவியாளர் AI. இது உங்கள் ஆவணங்களைத் தயார் செய்யும். சரிபார்த்து அனுப்புவது நீங்கள்தான்.",
@@ -53,7 +53,7 @@ const T = {
     a_near_miss:["உங்கள் பணம் போகவில்லை. அழைப்பைத் துண்டியுங்கள், பதில் அளிக்காதீர்கள்.","எந்தச் செயலியும் நிறுவ வேண்டாம், QR ஸ்கேன் செய்ய வேண்டாம், OTP அல்லது PIN சொல்ல வேண்டாம்.","அந்த எண்ணை 1930 அல்லது சக்ஷு (sancharsaathi.gov.in) இல் புகார் செய்யுங்கள்."]},
 };
 const $ = (id) => document.getElementById(id);
-let lang = localStorage.getItem("lang") || "ta", caseId = null, pending = 0, ticker = null, last = null;
+let lang = localStorage.getItem("lang") || "ta", offline = false, caseId = null, pending = 0, ticker = null, last = null;
 const t = (k, x) => ((T[lang][k] ?? T.en[k]) || k).replace("{x}", x ?? "");
 const local = (k, fallback) => T[lang][k] ?? fallback;  // server text is English; use a local version if there is one
 
@@ -229,7 +229,7 @@ function agentCards(f) {
     el("ol", {className: "steps"}, ...f.steps.filter((s) => s.shown).map((s) => el("li", {className: s.ok ? "" : "no"}, el("b", {textContent: s.ok ? local("g_" + s.tool, STEP[s.tool]) : t("agStop")}),
       el("span", {textContent: s.shown}), s.ok ? el("span", {className: "meta", textContent: local("y_" + s.tool, WHY[s.tool])}) : null))),
     status, f.note ? el("p", {className: "note", textContent: f.note}) : null, ...f.reminders.map((r) => el("p", {className: "note", textContent: `${t("agSave")}: ${r.title}, ${new Date(r.due_at).toLocaleDateString("en-IN", {day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata"})}`})),
-    el("p", {className: "hint", textContent: t("agDemo")})),
+    el("p", {className: "hint", textContent: (offline ? "" : t("agLive") + " ") + t("agDemo")})),
     ...(working ? [] : [...f.proposals].sort((a, b) => ORDER.indexOf(a.kind) - ORDER.indexOf(b.kind)).map(paperCard))];
 }
 function render(c) {
@@ -276,6 +276,7 @@ if (linked) {
 /* offline demo: say so on every screen */
 fetch("/api/about").then((r) => r.json()).then((a) => {
   if (!a.offline) return;
+  offline = true;
   const b = el("p", {className: "offline", role: "status"}); b.dataset.t = "offline";
   document.querySelector("main").before(b); setLang(lang);
 }).catch(() => {});
