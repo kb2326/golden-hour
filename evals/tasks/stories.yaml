@@ -41,7 +41,7 @@
 - id: hi-loan-fee-not-loan
   tier: capability
   story: "एक लोन ऐप ने 50000 रुपये का लोन देने का वादा किया और प्रोसेसिंग फ़ीस के नाम पर मुझसे 3000 रुपये ले लिए। लोन कभी नहीं आया।"
-  expect: {kind: scam_loss, scam_type: loan_app, language: hi, paid: [3000], otp: null}
+  expect: {kind: scam_loss, scam_type: loan_app, language: hi, paid: [3000], otp: null, not_written: 'loan (?:of|for|worth) (?:₹|rs)|₹3,000 loan'}
 
 - id: en-kyc-otp-shared
   tier: regression
@@ -62,3 +62,13 @@
   tier: capability
   story: "Someone on a video call said he was from the CBI and that my Aadhaar was used for money laundering. He said I would be arrested unless I paid a security deposit. I paid fifteen thousand rupees. I did not share any OTP."
   expect: {kind: scam_loss, scam_type: digital_arrest, language: en, paid: [15000], otp: false}
+
+- id: en-promised-income
+  tier: regression
+  story: "A man on Telegram promised I would earn 20000 rupees a month. First I paid 1500 rupees to join, then 3500 rupees for a premium task. After that he blocked me."
+  expect: {kind: scam_loss, scam_type: investment_task, language: en, paid: [1500, 3500], not_written: 'earn[^.]*₹|₹3,500 to join|₹1,500 for (?:a|the) premium'}
+
+- id: hi-lottery-in-words
+  tier: capability
+  story: "एक आदमी ने फ़ोन पर कहा कि मेरी पच्चीस हज़ार रुपये की लॉटरी लगी है। टैक्स के नाम पर उसने मुझसे दो हज़ार रुपये ले लिए। लॉटरी का पैसा कभी नहीं आया।"
+  expect: {kind: scam_loss, language: hi, paid: [2000], not_written: 'lottery (?:prize )?(?:of|for|worth) (?:₹|rs)|₹2,000 lottery|won ₹'}

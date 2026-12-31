@@ -180,7 +180,7 @@ save('architecture', figure('architecture', {
   f.kicker(32, 188, 'First papers: fixed');
   f.kicker(258, 188, 'Later replies: agent');
   const left = [['plum', 'read_screenshot', 'AI: image to payment data'], ['plum', 'read_story', 'AI: story to typed facts'], ['green', 'matching.py', 'links proof to payments'],
-    ['green', 'rules/engine.py', 'totals, deadlines, cover'], ['plum', 'write_narrative', 'AI: text with {TOTAL}'], ['green', 'guard.py', 'rejects numbers from AI']];
+    ['green', 'rules/engine.py', 'totals, deadlines, cover'], ['plum', 'write_narrative', 'AI: text with gaps'], ['green', 'guard.py', 'rejects numbers from AI']];
   left.forEach(([hue, title, sub], i) => {
     f.box({ x: 32, y: 198 + i * 48, w: 190, h: 36, hue, title, sub });
     if (i) f.arrow([127, 186 + i * 48], [127, 197 + i * 48], {});
@@ -247,17 +247,17 @@ const lanes = [
   { x: 550, title: 'the papers', sub: 'the user checks', hue: 'grey' },
 ];
 const rows = [
-  [0, 1, 'model', 'story + {TOTAL}', 'and what each gap means'],
-  [1, 2, 'reply', '"I lost {TOTAL}."', 'no number of its own'],
-  [2, 3, 'call', '"I lost \u20b912,000."', 'code fills the gap'],
-  [1, 2, 'fail', '"I lost 12000."', 'the AI wrote a digit'],
+  [0, 1, 'model', 'story, {AMOUNT_1}', 'code took the numbers out'],
+  [1, 2, 'reply', '"I paid {AMOUNT_1}."', 'no number of its own'],
+  [2, 3, 'call', '"I paid \u20b97,000."', 'code fills the gap'],
+  [1, 2, 'fail', '"I paid 7000."', 'the AI wrote a digit'],
   [2, 0, 'fail', 'GuardError', 'the whole text is dropped'],
-  [0, 3, 'call', 'standard text with \u20b912,000', 'the user still gets every paper'],
+  [0, 3, 'call', 'standard text with \u20b97,000', 'the user still gets every paper'],
 ];
 save('numbers', figure('numbers', {
   height: 412,
   title: 'How an amount in a complaint stays correct',
-  desc: 'pipeline.py sends the story and named gaps such as TOTAL to Sarvam AI. The AI answers with the gaps left in. guard.py finds no number and code fills in 12,000 rupees for the papers. If the AI writes a digit of its own, guard.py raises GuardError, the text is dropped, and a standard text with the real total is used.',
+  desc: 'pipeline.py takes the numbers out of the story and sends it to Sarvam AI with named gaps such as AMOUNT_1. The AI answers with the gaps left in. guard.py finds no number and code fills in 7,000 rupees for the papers. If the AI writes a digit of its own, guard.py raises GuardError, the text is dropped, and a standard text with the real total is used.',
 }, f => {
   f.frame(412);
   for (const lane of lanes) {

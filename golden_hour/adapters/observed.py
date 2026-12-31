@@ -60,7 +60,7 @@ class ObservedAI:
 
     def write_narrative(self, story, meanings):
         return self._run("write_narrative", lambda: self.inner.write_narrative(story, meanings),
-                         lambda text: "guard_rejected" if guard.violations(text, set(meanings)) else "pass")
+                         lambda text: "guard_rejected" if guard.violations(text, set(meanings)) or guard.too_often(text, story) else "pass")
 
     def read_letter(self, text):
         def check(letter):

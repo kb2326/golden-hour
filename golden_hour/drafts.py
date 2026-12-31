@@ -1,5 +1,8 @@
 """Build the four drafts from the case file. Templates are fixed; only the narrative may come from AI."""
+import re
+
 from . import guard
+from .adapters import parse
 from .models import CaseFile, CaseKind, Draft, Payment, ScamType
 from .money import inr, when
 from .rules import engine
@@ -59,7 +62,7 @@ def source_label(p: Payment) -> str:
 
 
 def placeholders(case: CaseFile) -> dict[str, str]:
-    values = {"{TOTAL}": inr(engine.total(case.payments))}
+    values = {"{TOTAL}": inr(engine.total(case.payments)), "{OTHER}": "[number left out]"}
     for i, p in enumerate(case.payments, 1):
         values |= {f"{{AMOUNT_{i}}}": inr(p.amount_paise), f"{{UTR_{i}}}": p.utr or "UTR not known",
                    f"{{TIME_{i}}}": when(p.paid_at), f"{{PAYEE_{i}}}": p.payee_name or p.payee_vpa or "payee not known"}
@@ -68,11 +71,25 @@ def placeholders(case: CaseFile) -> dict[str, str]:
 
 def meanings(case: CaseFile) -> dict[str, str]:
     """What each placeholder means, for the AI. Only values code has parsed: payee names are third-party text, so they are never sent."""
-    out = {"{TOTAL}": f"the total lost, {inr(engine.total(case.payments))}"}
+    out = {"{TOTAL}": f"the total lost, {inr(engine.total(case.payments))}", "{OTHER}": "a number that is not one of the payments"}
     for i, p in enumerate(case.payments, 1):
         out |= {f"{{AMOUNT_{i}}}": f"the amount of payment {i}, {inr(p.amount_paise)}", f"{{TIME_{i}}}": f"the time of payment {i}, {when(p.paid_at)}",
                 f"{{UTR_{i}}}": f"the transaction ID of payment {i}", f"{{PAYEE_{i}}}": f"whoever received payment {i}"}
     return out
+
+
+# A number with any rupee sign or word around it, in English, Hindi or Tamil. \d also matches Hindi and Tamil digits.
+NUMBER = re.compile(r"(?:(?:₹|\brs\b\.?|\binr\b)\s*)?\d+(?:,\d+)*(?:\.\d+)?(?:\s*(?:/-|rupees?\b|rs\b|रुपये|रुपए|रुपया|ரூபாய்))?", re.I)
+
+
+def story_for_ai(case: CaseFile) -> str:
+    """The story for the writing step. A payment's amount becomes its placeholder and any other number becomes {OTHER},
+    so the AI copies placeholders and does not handle the numbers. The papers show {OTHER} as "[number left out]"."""
+    known: dict[int, str] = {}
+    for i, p in enumerate(case.payments, 1):
+        known.setdefault(p.amount_paise, f"{{AMOUNT_{i}}}")
+    known.setdefault(engine.total(case.payments), "{TOTAL}")
+    return NUMBER.sub(lambda m: known.get(parse.paise(m.group()), "{OTHER}"), case.story)
 
 
 def _payments(case: CaseFile) -> str:
@@ -108,6 +125,8 @@ def build(case: CaseFile, narrative: str | None) -> list[Draft]:
     try:
         if not narrative:
             raise guard.GuardError("no AI narrative")
+        if guard.too_often(narrative, story_for_ai(case)):
+            raise guard.GuardError("AI text used an amount more often than the user did")
         story = guard.fill(narrative, values)
     except guard.GuardError:
         story, used_template = guard.fill(NARRATIVE, values), True

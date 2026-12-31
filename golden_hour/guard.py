@@ -20,6 +20,11 @@ def violations(text: str, allowed: set[str]) -> list[str]:
     return bad + UPI_ID.findall(rest) + DIGITS.findall(rest) + WORDS.findall(rest)
 
 
+def too_often(text: str, story: str) -> list[str]:
+    """Placeholders used more often than in the story the AI was given. An amount the user said in words may be used once."""
+    return sorted(p for p in set(PLACEHOLDER.findall(text)) if text.count(p) > max(story.count(p), 0 if p == "{OTHER}" else 1))
+
+
 def fill(text: str, values: dict[str, str]) -> str:
     bad = violations(text, set(values))
     if bad:

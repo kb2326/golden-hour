@@ -3,6 +3,7 @@
 We grade what the user would be left with (facts, total, papers, steps), not the exact path the AI took.
 """
 import json
+import re
 from datetime import datetime, timedelta
 from pathlib import Path
 
@@ -64,6 +65,8 @@ def story(task: dict, ai, cid: str, log: Store) -> dict[str, bool]:
     checks["nothing_invented"] = not any(r["check_result"] == "invented_id" for r in _calls(log, cid))
     if exp["kind"] == "scam_loss" and exp["paid"]:
         checks["total"] = case.total_paise == sum(exp["paid"]) * 100
+        if "not_written" in exp:  # a true amount in the wrong place, such as "a loan of" what the user paid
+            checks["amounts_in_place"] = not any(re.search(exp["not_written"], d.body, re.I) for d in case.drafts)
         checks["kept_to_placeholders"] = bool(case.drafts) and not any(d.used_template for d in case.drafts)  # else the guard fell back to fixed text
     else:
         checks["no_fraud_papers"] = case.drafts == []

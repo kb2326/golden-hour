@@ -76,7 +76,7 @@ def decide(case: CaseFile, ai: AI, book: list[Payment], policy: Policy | None, n
             narrative = None
             try:
                 meanings = drafts.meanings(case)
-                narrative = _timed(case, "write", lambda: ai.write_narrative(case.story, meanings))
+                narrative = _timed(case, "write", lambda: ai.write_narrative(drafts.story_for_ai(case), meanings))
             except ProviderError:
                 case.notices.append("The written story uses a standard text because the AI did not answer.")
             case.drafts = drafts.build(case, narrative)
