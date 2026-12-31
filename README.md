@@ -29,7 +29,7 @@ Writing the first complaint is the easy part. After that come a bank refusal, a 
 
 **The first papers follow a fixed path; only later replies need an agent.** Read top to bottom. Pink boxes are AI calls, green boxes are plain code. Drawn from [`pipeline.py`](golden_hour/pipeline.py) and [`flow.py`](golden_hour/flow.py).
 
-1. **First minutes: a fixed workflow.** AI reads the story and the screenshots. Code matches them to payments, adds the total and works out the deadlines. AI writes the account with gaps such as `{TOTAL}`, and code fills them. You get a 1930 call script, the cybercrime.gov.in complaint, the UPI app complaint, the bank letter and, if you have cover, the insurance claim.
+1. **First minutes: a fixed workflow.** AI reads the story and the screenshots. Code matches them to payments, adds the total and works out the deadlines. Code takes the numbers out of the story, AI writes the account with gaps such as `{AMOUNT_1}`, and code fills them. You get a 1930 call script, the cybercrime.gov.in complaint, the UPI app complaint, the bank letter and, if you have cover, the insurance claim.
 2. **Weeks later: an agent.** Add a photo of a reply. AI reads it and picks one step at a time from a menu. Code builds that menu, checks each step and does the work. The agent pauses until you answer, for days if needed, and survives a restart.
 
 The app never submits anything, and the agent has no tool that sends.
@@ -74,15 +74,23 @@ Each one is explained, with the options I turned down, in [docs/ARCHITECTURE.md]
 ## How it is checked
 
 ```bash
-python -m pytest                              # 189 tests, no key or network
-python -m evals.run --ai fake --trials 1      # 32 AI tasks with the reference answers, free
+python -m pytest                              # 198 tests, no key or network
+python -m evals.run --ai fake --trials 1      # 37 AI tasks with the reference answers, free
 python -m evals.run --ai live                 # shows what a live run would cost, sends nothing
 ```
 
 - **Tests check the code.** One makes 240 agent runs with random choices and fails if any open route is left out.
-- **Evals check the AI**: 12 stories, 9 letters, 3 screenshots and 8 agent cases, all graded by plain code. A live task counts only if it passes 3 times out of 3. See [evals/README.md](evals/README.md).
-- **There are no live scores yet.** The AI account ran out of credit. The reference answers prove that the tasks and graders work. They say nothing about how good the AI is.
+- **Evals check the AI**: 14 stories, 12 letters, 3 screenshots and 8 agent cases, all graded by plain code. A live task counts only if it passes 3 times out of 3. See [evals/README.md](evals/README.md).
 - **Every push** runs a code check (Ruff), the tests, the evals with reference answers, and a container that must start and answer.
+
+| Live AI, 31 Dec 2026 | First run | After the fixes |
+|---|---|---|
+| Stories | 11 of 12 | 13 of 14 |
+| Letters | 8 of 9 | 12 of 12 |
+| Screenshots | 2 of 3 | 3 of 3 (one try each) |
+| Agent | 8 of 8 | 8 of 8 |
+
+Reading the answers by hand found more than the scores did. In a story that passed, the AI wrote that a victim was "promised a loan of ₹3,000". That was the fee they paid; the loan was ₹50,000. Code now takes the numbers out of the story before the AI writes, and rejects an amount used too often. The set is small and I fixed the app while looking at it, so expect lower scores on new stories.
 
 `/health` shows speed, errors, agent runs and AI cost per case. The call log behind it never stores a story, a letter or an answer.
 
@@ -94,7 +102,7 @@ python -m evals.run --ai live                 # shows what a live run would cost
 | Matching, rules, guard, audit log, agent, approvals | Money on hold, claim status, "day 20", buying cover |
 | Every rule value and official portal address, each checked at its source | Filing with 1930, the portal, the bank or the insurer |
 
-An earlier version of the agent ran with live AI; that is the screen in the [one-page pitch](docs/pitch/golden-hour-pitch.pdf). The LangGraph version here has run only with the offline rules and the reference answers, because the AI account has no credit left.
+An earlier version of the agent ran with live AI; that is the screen in the [one-page pitch](docs/pitch/golden-hour-pitch.pdf). The LangGraph version here passed all 8 agent tasks with live AI, 3 tries each.
 
 Every rule value has its source, paragraph and date in [`rules.yaml`](golden_hour/rules/rules.yaml). One point is open: whether [RBI's compensation scheme](https://www.rbi.org.in/Scripts/BS_CircularIndexDisplay.aspx?Id=13543), which starts on 1 January 2027, covers a payment the victim was tricked into making. The app says "not clear" there. This is not legal advice.
 
@@ -112,7 +120,7 @@ All of them, with what I would do about each, are in [Weak points](docs/ARCHITEC
 - A login. Today anyone with a case link can open the case, so do not put real data in it.
 - Encryption, limits on use, and a rule for deleting old cases.
 - Waking the agent when a deadline is near or when nobody replies. It wakes only when you add a reply.
-- Live eval scores, a second AI provider and a cost limit per case.
+- A larger eval set, a second AI provider and a cost limit per case.
 
 ## Where to look
 

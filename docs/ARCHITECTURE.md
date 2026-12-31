@@ -44,11 +44,13 @@ If it was not a scam (a failed payment, a late order, a wrong UPI ID), the user 
 
 ![How a number stays correct](images/numbers.svg)
 
-**The AI writes the sentence and code writes the number, so the AI cannot make up an amount.** It can still put a real amount in the wrong gap (see [Weak points](#weak-points)). Read top to bottom. Steps 1 to 3 are the normal path, steps 4 to 6 the blocked one. From [`guard.py`](../golden_hour/guard.py) and [`drafts.py`](../golden_hour/drafts.py).
+**The AI writes the sentence and code writes the number, so the AI cannot make up an amount.** Code swaps the numbers in the story for gaps before the AI sees it, so the AI only copies them. Read top to bottom. Steps 1 to 3 are the normal path, steps 4 to 6 the blocked one. From [`guard.py`](../golden_hour/guard.py) and [`drafts.py`](../golden_hour/drafts.py).
 
 - The guard blocks digits in any script (`7000`, `௭௦௦௦`, `७०००`), UPI IDs, unknown gaps, and number words such as "seven thousand" or "fifty rupees".
 - One bad value drops the whole text. Fixing half a sentence would be guessing.
-- The writer is given the story and what each gap means. It is not given the payee's name, because the scammer chose that name and could hide instructions in it.
+- A number that is not a payment, such as a promised loan, a phone number or an OTP, shows in the papers as "[number left out]".
+- An amount used more often than in the story is rejected too. In live runs the AI wrote that a victim "won a lottery of" the money they had paid.
+- The writer is told only about gaps that the story needs. Told about others, it made up a sentence to use them. It is not given the payee's name, because the scammer chose that name and could hide instructions in it.
 - A screenshot can be misread. If its UTR is in the payment history but the amount differs, the user is asked. If the UTR is not in the history but the amount and time fit a payment there, the user is asked too. Otherwise the payment counts as "from your screenshot only", and only the user can catch a wrong digit.
 
 ## The agent
@@ -120,7 +122,7 @@ One SQLite file ([`store.py`](../golden_hour/store.py)):
 - **Instead of:** a larger global model.
 - **Why:** it is made for Indian languages and speech, and one account covers speech, chat and documents. A first filing costs about ₹2.50 at list prices (an estimate).
 - **Cost:** one supplier. When its credit ran out, live AI stopped. I have not compared it with other models.
-- **Change it when:** the live evals show a better one. The 32 tasks are ready for that comparison.
+- **Change it when:** the live evals show a better one. The 37 tasks are ready for that comparison.
 
 ### 8. SQLite with one JSON document per case
 - **Instead of:** PostgreSQL, or a table for payments, papers and letters.
@@ -167,8 +169,8 @@ One SQLite file ([`store.py`](../golden_hour/store.py)):
 
 ## How it is checked
 
-- **189 tests** with a fake AI. The one I would show first plays 240 agent runs with random choices, and fails if an open route is ever left out.
-- **32 eval tasks** for the AI, graded by plain code. Each live task has to pass 3 times out of 3, because a victim gets one try. There are no live scores yet ([evals/README.md](../evals/README.md)).
+- **198 tests** with a fake AI. The one I would show first plays 240 agent runs with random choices, and fails if an open route is ever left out.
+- **37 eval tasks** for the AI, graded by plain code. Each live task has to pass 3 times out of 3, because a victim gets one try. With live AI, 36 of 37 pass ([scores and what they missed](../evals/README.md#live-scores)).
 - **`tests/test_evals.py` tests the graders** by giving them wrong answers. It found a check that could never fail.
 
 Bugs that changed the design:
@@ -191,15 +193,15 @@ What I would raise in a review of this code:
 2. **Cases are not encrypted and never deleted.** They hold a victim's story.
 3. **The locks are in memory.** They protect one process. A second server would need locks in the database.
 4. **AI calls hold a web thread.** FastAPI has 40 by default, so about 40 slow calls at once would block everyone else.
-5. **The AI's quality has not been measured.** The evals are ready and the scores are not, because the Sarvam account has no credit left. The LangGraph version has not run with live AI.
+5. **The eval set is small.** 37 tasks, all written by me, and I fixed the app while looking at them. New stories will score lower.
 6. **The user may not be able to check the papers.** The story can be told in Tamil or Hindi, but the papers are in English. This weakens "the user confirms", so it comes right after login on my list: show the account again in the user's language.
-7. **The guard checks numbers, not facts.** "I shared my OTP with an officer" passes even if the user never said it. A real amount in the wrong gap passes too, and so does an account that leaves the amount out. Today only the user can catch these.
+7. **The guard checks numbers, not facts.** "I shared my OTP with an officer" passes even if the user never said it. So does an account that leaves the amount out. If the user says every amount in words, a real amount can still land in the wrong place. Today only the user can catch these.
 8. **The guard knows English number words only.** The account is written in English, so a number word in another language should not appear, but nothing blocks one.
 9. **A wrong label blocks the papers.** If the AI reads a scam as a failed payment, the user gets advice for that and no police complaint. They can tell the story again, but there is no "this was a scam" button.
 10. **Silence is not handled.** The agent wakes on a reply. A bank that never answers is never chased.
-11. **Secrets in the story are kept.** An OTP or card number that the user types is saved as it is and sent to Sarvam. It should be masked first.
+11. **Secrets in the story are kept.** An OTP or card number that the user types is saved as it is and sent to Sarvam to read the story. The writing step no longer gets it. It should be masked first.
 12. **Preparing the papers again clears the ticks** on papers the user had already confirmed.
-13. **There is no limit on use.** Anyone who can open the page can create cases and spend AI credit.
+13. **There is no limit on use.** Anyone who can open the page can create cases and spend AI credit. The AI plan allows 60 requests a minute and one agent run needs about 7, so about 8 people a minute would fill it. The rest are asked to try again.
 14. **Finding an ID "in the user's words" is a simple text search.** A short made-up number could match part of a longer one.
 
 ## Going to production
@@ -208,7 +210,7 @@ In this order:
 
 1. Login, limits on use, encryption, consent, masked secrets and a deletion rule.
 2. The account shown in the user's own language, with each fact confirmed.
-3. Live eval scores, a limit for release, and a second AI provider.
+3. A larger eval set, a limit for release, and a second AI provider.
 4. PostgreSQL, with row locks in place of the in-memory ones.
 5. A queue and workers for AI calls and agent runs.
 6. A timer that wakes the agent before a deadline, or when nobody has replied.
