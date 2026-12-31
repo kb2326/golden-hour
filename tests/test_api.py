@@ -7,8 +7,7 @@ from fastapi.testclient import TestClient
 
 from golden_hour import mockpay, money
 from golden_hour.adapters.fakes import FakeAI
-from golden_hour.models import CaseKind
-from golden_hour.models import Evidence, Letter
+from golden_hour.models import CaseKind, Evidence, Letter
 from golden_hour.store import Store, mask
 from golden_hour.web.app import create_app
 from tests.helpers import at, facts, shot
@@ -153,7 +152,10 @@ def test_agent_flow_over_http():
                 letter=Letter(sender="bank", outcome="refused", quote="cannot refund the amount"),
                 actions=[(n, {}) for n in ("check_frozen_money", "get_claim_status", "check_deadlines", "attach_letter_to_claim", "prepare_refund_request", "finish")])
     c, store, cid = client(ai)
-    letter = lambda: c.post(f"/api/cases/{cid}/letter", files={"file": ("l.png", PNG)})
+
+    def letter():
+        return c.post(f"/api/cases/{cid}/letter", files={"file": ("l.png", PNG)})
+
     assert letter().status_code == 409  # no papers yet
     ai.evidence = shots() + ai.evidence[-1:]
     for _ in range(2):

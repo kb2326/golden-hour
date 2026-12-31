@@ -4,6 +4,7 @@ LangGraph keeps the position (case id and chosen step) and pauses for the user, 
 stays in our own table, so there is one true copy and no personal data in LangGraph's tables. Any node may run twice
 after a crash, so each one reads the case fresh and is safe to repeat.
 """
+import logging
 import sqlite3
 import threading
 from contextlib import contextmanager
@@ -13,12 +14,9 @@ from langgraph.checkpoint.sqlite import SqliteSaver
 from langgraph.graph import END, START, StateGraph
 from langgraph.types import Command, interrupt
 
-import logging
-
 from . import agent, money, observe
 from .ports import AI
 from .store import Store
-
 
 log = logging.getLogger(__name__)
 

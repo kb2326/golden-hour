@@ -1,0 +1,6 @@
+# Real mistakes (F, E), and imports in one order (I). Long lines are allowed.
+line-length = 160
+
+[lint]
+select = ["E", "F", "I", "W"]
+ignore = ["E501"]
