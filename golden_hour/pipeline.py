@@ -57,6 +57,8 @@ def decide(case: CaseFile, ai: AI, book: list[Payment], policy: Policy | None, n
     case.payments, case.candidates = found.payments, found.candidates
     case.unproven_amounts_paise = found.unproven_amounts_paise
     case.total_paise = engine.total(case.payments)
+    if found.check_id:
+        case.notices.append("One screenshot shows a payment ID that is not in your history, but its amount fits a payment there. Please check that payment below.")
 
     if facts.kind is CaseKind.near_miss and case.payments:
         facts.kind = CaseKind.scam_loss

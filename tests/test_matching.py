@@ -40,6 +40,33 @@ def test_utr_match_with_a_different_amount_is_not_trusted():
     assert r.payments == [] and [p.id for p in r.candidates] == ["p1"]
 
 
+MISREAD = "612345678907"  # one digit away from p1
+
+
+def test_an_id_not_in_the_history_is_asked_about_when_amount_and_time_fit():
+    r = match(facts(), [shot(7000, MISREAD, T)], BOOK)
+    assert r.payments == [] and [p.id for p in r.candidates] == ["p1"] and r.check_id
+    r = match(facts(), [shot(7000, MISREAD)], BOOK)  # the time could not be read, but the ID is nearly the same
+    assert r.payments == [] and [p.id for p in r.candidates] == ["p1"]
+
+
+def test_after_the_user_says_yes_the_payment_counts_once_with_the_right_id():
+    r = match(facts(), [shot(7000, MISREAD, T)], BOOK, ["p1"])
+    assert [p.utr for p in r.payments] == ["612345678901"] and r.candidates == [] and not r.check_id
+
+
+def test_one_payment_photographed_twice_and_misread_once_counts_once():
+    good, bad = shot(7000, "612345678901", T), shot(7000, MISREAD, T, "e2")
+    for order in ([good, bad], [bad, good]):
+        r = match(facts(), order, BOOK)
+        assert [p.id for p in r.payments] == ["p1"] and r.candidates == []
+
+
+def test_a_second_payment_of_the_same_amount_from_another_app_still_counts():
+    r = match(facts(), [shot(7000, "612345678901", T), shot(7000, "999988887777", T, "e2")], BOOK)
+    assert len(r.payments) == 2 and r.candidates == []
+
+
 def test_story_amount_is_a_candidate_never_a_payment():
     r = match(facts(mentioned_amounts_paise=[5000_00]), [], BOOK)
     assert r.payments == [] and [p.id for p in r.candidates] == ["p2"]
