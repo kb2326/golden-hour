@@ -9,7 +9,7 @@ A working prototype, built solo for the Paytm Build for India AI Hackathon (Beng
 
 | 1. Tell it once | 2. Check the papers | 3. Day 20: the bank says no |
 |:---:|:---:|:---:|
-| <img src="docs/images/app-start.png" width="250" alt="Start page in Tamil, with a large 1930 call button, a speak button and a text box"> | <img src="docs/images/app-papers.png" width="250" alt="Results page: two time limits, two payments of ₹7,000 and ₹5,000, and a total of ₹12,000"> | <img src="docs/images/app-agent.png" width="250" alt="Agent page: the bank refused, ₹7,000 is on hold, and the agent has prepared the claim letter and the refund request"> |
+| <img src="docs/images/app-start.png" width="250" alt="Start page in Tamil, with a large 1930 call button, a speak button and a text box"> | <img src="docs/images/app-papers.png" width="250" alt="Results page: two time limits, two payments of ₹7,000 and ₹5,000, and a total of ₹12,000"> | <img src="docs/images/app-agent.png" width="250" alt="Agent page: the bank refused, ₹5,000 is on hold, and the agent has prepared the claim letter and the refund request"> |
 
 *These pictures show the offline demo, where fixed rules stand in for the AI. The app says so on every screen.*
 

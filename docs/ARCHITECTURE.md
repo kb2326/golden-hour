@@ -35,7 +35,7 @@ The user lost ₹7,000 and then ₹5,000 to a fake customer care call.
 | 8 | `drafts.build` | Up to five papers, plus RBI's own form for payments the new scheme may cover | code |
 | 9 | `/confirm` | The user reads and confirms each paper | the user |
 | 10 | `/letter` | On day 20 the bank's refusal is read: who sent it, what it means and a short quote. The quote is shown only if those words are in the letter. | AI, then code |
-| 11 | `/agent/run` | The agent finds ₹7,000 on hold, sees that the insurer is waiting for this refusal, and prepares the next papers | AI picks, code allows |
+| 11 | `/agent/run` | The agent finds ₹5,000 on hold (the newest payment), sees that the insurer is waiting for this refusal, and prepares the next papers | AI picks, code allows |
 | 12 | `/agent/{kind}/yes` | The user says yes or no to each one | the user |
 
 If it was not a scam (a failed payment, a late order, a wrong UPI ID), the user gets advice and never a police complaint.
