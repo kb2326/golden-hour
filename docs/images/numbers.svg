@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 412" role="img" aria-labelledby="numbers-title numbers-desc" font-family="JetBrains Mono, ui-monospace, monospace" fill="var(--m-ink, #1a1a1a)">
+  <title id="numbers-title">How an amount in a complaint stays correct</title>
+  <desc id="numbers-desc">pipeline.py sends the story and named gaps such as TOTAL to Sarvam AI. The AI answers with the gaps left in. guard.py finds no number and code fills in 12,000 rupees for the papers. If the AI writes a digit of its own, guard.py raises GuardError, the text is dropped, and a standard text with the real total is used.</desc>
+  <defs><marker id="numbers-head-plum" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="var(--m-plum-ink, #8a3d72)"/></marker><marker id="numbers-head-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="var(--m-ink, #1a1a1a)"/></marker><marker id="numbers-head-rose" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="var(--m-rose-ink, #b0344d)"/></marker></defs>
+  <rect x="0" y="0" width="640" height="412" fill="var(--m-panel, #f3f1e8)"/>
+  <rect x="25" y="10" width="134" height="40" fill="var(--m-green-fill, #e5f0e4)" stroke="var(--m-green-ink, #336b40)"/>
+  <text x="92" y="28" font-size="12.5" text-anchor="middle" font-weight="700">pipeline.py</text>
+  <text x="92" y="42" font-size="11" text-anchor="middle" class="m-serif" font-family="'Source Serif 4', Georgia, serif" fill="var(--m-ink-soft, #4a4a4a)">plain code</text>
+  <line x1="92" y1="50" x2="92" y2="404" stroke="var(--m-ink-mute, #6f6f6a)" stroke-width="1" stroke-dasharray="2 3"/>
+  <rect x="179" y="10" width="134" height="40" fill="var(--m-plum-fill, #f4e6ef)" stroke="var(--m-plum-ink, #8a3d72)"/>
+  <text x="246" y="28" font-size="12.5" text-anchor="middle" font-weight="700">Sarvam AI</text>
+  <text x="246" y="42" font-size="11" text-anchor="middle" class="m-serif" font-family="'Source Serif 4', Georgia, serif" fill="var(--m-ink-soft, #4a4a4a)">writes the account</text>
+  <line x1="246" y1="50" x2="246" y2="404" stroke="var(--m-ink-mute, #6f6f6a)" stroke-width="1" stroke-dasharray="2 3"/>
+  <rect x="333" y="10" width="134" height="40" fill="var(--m-green-fill, #e5f0e4)" stroke="var(--m-green-ink, #336b40)"/>
+  <text x="400" y="28" font-size="12.5" text-anchor="middle" font-weight="700">guard.py</text>
+  <text x="400" y="42" font-size="11" text-anchor="middle" class="m-serif" font-family="'Source Serif 4', Georgia, serif" fill="var(--m-ink-soft, #4a4a4a)">plain code</text>
+  <line x1="400" y1="50" x2="400" y2="404" stroke="var(--m-ink-mute, #6f6f6a)" stroke-width="1" stroke-dasharray="2 3"/>
+  <rect x="483" y="10" width="134" height="40" fill="var(--m-grey-fill, #ecebe3)" stroke="var(--m-grey-ink, #5e5e59)"/>
+  <text x="550" y="28" font-size="12.5" text-anchor="middle" font-weight="700">the papers</text>
+  <text x="550" y="42" font-size="11" text-anchor="middle" class="m-serif" font-family="'Source Serif 4', Georgia, serif" fill="var(--m-ink-soft, #4a4a4a)">the user checks</text>
+  <line x1="550" y1="50" x2="550" y2="404" stroke="var(--m-ink-mute, #6f6f6a)" stroke-width="1" stroke-dasharray="2 3"/>
+  <rect class="m-knock" x="178.4" y="215.42" width="283.2" height="15" fill="var(--m-panel, #f3f1e8)"/>
+  <text x="320" y="226" font-size="11" text-anchor="middle" fill="var(--m-ink-mute, #6f6f6a)">OR, WHEN THE AI WRITES A NUMBER OF ITS OWN</text>
+  <circle cx="14" cy="88" r="9" fill="var(--m-paper, #fafaf5)" stroke="var(--m-ink, #1a1a1a)" stroke-width="1"/>
+  <text x="14" y="92" font-size="11" text-anchor="middle">1</text>
+  <line x1="92" y1="88" x2="245" y2="88" stroke="var(--m-plum-ink, #8a3d72)" stroke-width="1.2" marker-end="url(#numbers-head-plum)"/>
+  <rect class="m-knock" x="113.75" y="71.03" width="109.5" height="15.5" fill="var(--m-panel, #f3f1e8)"/>
+  <text x="168.5" y="82" font-size="11.5" text-anchor="middle" fill="var(--m-plum-ink, #8a3d72)">story + {TOTAL}</text>
+  <rect class="m-knock" x="97.19" y="92.42" width="142.62" height="15" fill="var(--m-panel, #f3f1e8)"/>
+  <text x="168.5" y="103" font-size="11" text-anchor="middle" class="m-serif" font-family="'Source Serif 4', Georgia, serif" fill="var(--m-ink-soft, #4a4a4a)">and what each gap means</text>
+  <circle cx="14" cy="138" r="9" fill="var(--m-paper, #fafaf5)" stroke="var(--m-ink, #1a1a1a)" stroke-width="1"/>
+  <text x="14" y="142" font-size="11" text-anchor="middle">2</text>
+  <line x1="246" y1="138" x2="399" y2="138" stroke="var(--m-ink, #1a1a1a)" stroke-width="1.2" stroke-dasharray="5 4" marker-end="url(#numbers-head-ink)"/>
+  <rect class="m-knock" x="260.85" y="121.03" width="123.3" height="15.5" fill="var(--m-panel, #f3f1e8)"/>
+  <text x="322.5" y="132" font-size="11.5" text-anchor="middle">&quot;I lost {TOTAL}.&quot;</text>
+  <rect class="m-knock" x="260.1" y="142.42" width="124.80000000000001" height="15" fill="var(--m-panel, #f3f1e8)"/>
+  <text x="322.5" y="153" font-size="11" text-anchor="middle" class="m-serif" font-family="'Source Serif 4', Georgia, serif" fill="var(--m-ink-soft, #4a4a4a)">no number of its own</text>
+  <circle cx="14" cy="188" r="9" fill="var(--m-paper, #fafaf5)" stroke="var(--m-ink, #1a1a1a)" stroke-width="1"/>
+  <text x="14" y="192" font-size="11" text-anchor="middle">3</text>
+  <line x1="400" y1="188" x2="549" y2="188" stroke="var(--m-ink, #1a1a1a)" stroke-width="1.2" marker-end="url(#numbers-head-ink)"/>
+  <rect class="m-knock" x="412.85" y="171.03" width="123.3" height="15.5" fill="var(--m-panel, #f3f1e8)"/>
+  <text x="474.5" y="182" font-size="11.5" text-anchor="middle">&quot;I lost ₹12,000.&quot;</text>
+  <rect class="m-knock" x="418.04" y="192.42" width="112.92" height="15" fill="var(--m-panel, #f3f1e8)"/>
+  <text x="474.5" y="203" font-size="11" text-anchor="middle" class="m-serif" font-family="'Source Serif 4', Georgia, serif" fill="var(--m-ink-soft, #4a4a4a)">code fills the gap</text>
+  <circle cx="14" cy="272" r="9" fill="var(--m-paper, #fafaf5)" stroke="var(--m-ink, #1a1a1a)" stroke-width="1"/>
+  <text x="14" y="276" font-size="11" text-anchor="middle">4</text>
+  <line x1="246" y1="272" x2="399" y2="272" stroke="var(--m-rose-ink, #b0344d)" stroke-width="1.2" stroke-dasharray="5 4" marker-end="url(#numbers-head-rose)"/>
+  <rect class="m-knock" x="267.75" y="255.02999999999997" width="109.5" height="15.5" fill="var(--m-panel, #f3f1e8)"/>
+  <text x="322.5" y="266" font-size="11.5" text-anchor="middle" fill="var(--m-rose-ink, #b0344d)">&quot;I lost 12000.&quot;</text>
+  <rect class="m-knock" x="260.1" y="276.42" width="124.80000000000001" height="15" fill="var(--m-panel, #f3f1e8)"/>
+  <text x="322.5" y="287" font-size="11" text-anchor="middle" class="m-serif" font-family="'Source Serif 4', Georgia, serif" fill="var(--m-ink-soft, #4a4a4a)">the AI wrote a digit</text>
+  <circle cx="14" cy="322" r="9" fill="var(--m-paper, #fafaf5)" stroke="var(--m-ink, #1a1a1a)" stroke-width="1"/>
+  <text x="14" y="326" font-size="11" text-anchor="middle">5</text>
+  <line x1="400" y1="322" x2="93" y2="322" stroke="var(--m-rose-ink, #b0344d)" stroke-width="1.2" stroke-dasharray="5 4" marker-end="url(#numbers-head-rose)"/>
+  <rect class="m-knock" x="209" y="305.03" width="75" height="15.5" fill="var(--m-panel, #f3f1e8)"/>
+  <text x="246.5" y="316" font-size="11.5" text-anchor="middle" fill="var(--m-rose-ink, #b0344d)">GuardError</text>
+  <rect class="m-knock" x="169.25" y="326.42" width="154.5" height="15" fill="var(--m-panel, #f3f1e8)"/>
+  <text x="246.5" y="337" font-size="11" text-anchor="middle" class="m-serif" font-family="'Source Serif 4', Georgia, serif" fill="var(--m-ink-soft, #4a4a4a)">the whole text is dropped</text>
+  <circle cx="14" cy="372" r="9" fill="var(--m-paper, #fafaf5)" stroke="var(--m-ink, #1a1a1a)" stroke-width="1"/>
+  <text x="14" y="376" font-size="11" text-anchor="middle">6</text>
+  <line x1="92" y1="372" x2="549" y2="372" stroke="var(--m-ink, #1a1a1a)" stroke-width="1.2" marker-end="url(#numbers-head-ink)"/>
+  <rect class="m-knock" x="227.8" y="355.03" width="185.4" height="15.5" fill="var(--m-panel, #f3f1e8)"/>
+  <text x="320.5" y="366" font-size="11.5" text-anchor="middle">standard text with ₹12,000</text>
+  <rect class="m-knock" x="225.43" y="376.42" width="190.14000000000001" height="15" fill="var(--m-panel, #f3f1e8)"/>
+  <text x="320.5" y="387" font-size="11" text-anchor="middle" class="m-serif" font-family="'Source Serif 4', Georgia, serif" fill="var(--m-ink-soft, #4a4a4a)">the user still gets every paper</text>
+</svg>

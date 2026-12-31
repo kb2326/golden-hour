@@ -1,51 +1,125 @@
-# Golden Hour (prototype)
+# Golden Hour
 
-An agent that follows a UPI scam victim's money until the case is closed. It works for everyone; the insurance steps appear only if the user has cover.
+[![checks](https://github.com/kb2326/golden-hour/actions/workflows/checks.yml/badge.svg)](https://github.com/kb2326/golden-hour/actions/workflows/checks.yml)
+[![licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE)
 
-1. **First minutes.** Tell the story once in Tamil, Hindi or English and add screenshots. It prepares a 1930 call script, the cybercrime.gov.in complaint, the UPI app complaint, the bank letter and, with cover, the Payment Protect claim.
-2. **Weeks later.** Add a photo of a reply, such as the bank's refusal. The agent reads it, checks for frozen money, the claim and deadlines, prepares the next papers and waits for the user's yes.
+**An agent that follows a UPI scam victim's money until the case is closed.** Tell the story once, in Tamil, Hindi or English. It prepares every complaint. Weeks later, when the bank or the insurer replies, it works out the next step and waits for your yes.
 
-**AI understands, code decides, the user confirms.** AI hears, reads and writes. Plain code does all totals, deadlines, rules and matching, and blocks AI text that contains a number or ID of its own. The app never submits anything.
+A working prototype, built solo for the Paytm Build for India AI Hackathon (Bengaluru, December 2026). It uses sample data and has never filed a real case.
 
-**The agent** is a LangGraph graph (`golden_hour/flow.py`): choose → act → ask the user. It pauses until the user answers, for days if needed, and survives a restart. LangGraph stores only the position; the case has one true copy in our own table. `langchain-sarvam` is not used, because our Sarvam adapter already makes the same call.
+| 1. Tell it once | 2. Check the papers | 3. Day 20: the bank says no |
+|:---:|:---:|:---:|
+| <img src="docs/images/app-start.png" width="250" alt="Start page in Tamil, with a large 1930 call button, a speak button and a text box"> | <img src="docs/images/app-papers.png" width="250" alt="Results page: two time limits, two payments of ₹7,000 and ₹5,000, and a total of ₹12,000"> | <img src="docs/images/app-agent.png" width="250" alt="Agent page: the bank refused, ₹7,000 is on hold, and the agent has prepared the claim letter and the refund request"> |
 
-The rules are in `golden_hour/agent.py`. The AI picks one tool at a time. Code decides which tools are on offer: it must look before it prepares, cannot repeat a step, and cannot stop while a route is open. It never sees letter text, amounts or IDs, and it has no tool that sends. A test makes 240 runs with random choices and checks that no open route is ever left out.
+*These pictures show the offline demo, where fixed rules stand in for the AI. The app says so on every screen.*
 
-## Run
+## The problem
 
-```
-python -m venv .venv && .venv\Scripts\activate
+- People in India reported losing **₹22,495 crore** to cyber fraud in 2025 ([ThePrint, from a Lok Sabha reply](https://theprint.in/india/cybercrime-saw-24-spike-in-2025-indians-lost-rs-22495-crore-mainly-in-investment-scams/2859930)).
+- From 2023-24 to 2025-26, more than **₹9,079 crore** was put on hold and more than **₹206 crore** was refunded ([Home Ministry, July 2026](https://www.pib.gov.in/PressReleasePage.aspx?PRID=2287674)). Not all money on hold can be returned.
+- In a 2025 survey, **51%** of UPI fraud victims had filed no complaint ([LocalCircles, via NewsMeter](https://newsmeter.in/data-stories/51-percent-of-upi-fraud-victims-never-filed-a-complaint-localcircles-survey-750856)).
+
+Writing the first complaint is the easy part. After that come a bank refusal, a police refund portal, an insurer and the RBI Ombudsman, each with its own form and last date.
+
+## How it works
+
+> **AI understands. Code decides. The user confirms.**
+
+![The page calls one FastAPI app. First papers run a fixed pipeline. Later replies run an agent. Every AI call goes through one logged door. Everything is saved in one SQLite file.](docs/images/architecture.svg)
+
+**The first papers follow a fixed path; only later replies need an agent.** Read top to bottom. Pink boxes are AI calls, green boxes are plain code. Drawn from [`pipeline.py`](golden_hour/pipeline.py) and [`flow.py`](golden_hour/flow.py).
+
+1. **First minutes: a fixed workflow.** AI reads the story and the screenshots. Code matches them to payments, adds the total and works out the deadlines. AI writes the account with gaps such as `{TOTAL}`, and code fills them. You get a 1930 call script, the cybercrime.gov.in complaint, the UPI app complaint, the bank letter and, if you have cover, the insurance claim.
+2. **Weeks later: an agent.** Add a photo of a reply. AI reads it and picks one step at a time from a menu. Code builds that menu, checks each step and does the work. The agent pauses until you answer, for days if needed, and survives a restart.
+
+The app never submits anything, and the agent has no tool that sends.
+
+**Want the full walkthrough?** [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) follows one case through the code, then gives each big decision with its alternatives and its cost.
+
+## Try it in two minutes
+
+You need Python 3.12 or newer. The offline demo needs no key and no network.
+
+```bash
+git clone https://github.com/kb2326/golden-hour.git
+cd golden-hour
+python -m venv .venv
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-copy .env.example .env        # then add your Sarvam key
-python -m golden_hour         # http://127.0.0.1:8017, health at /health
-python -m golden_hour --offline   # backup for a demo with no wifi or no AI credit: fixed rules, labelled on every screen
-python -m pytest              # no key or network needed
+python -m golden_hour --offline    # then open http://127.0.0.1:8017
 ```
 
-Or in a container: `docker build -t golden-hour .` then `docker run --env-file .env -p 8017:8017 golden-hour` (add `--offline` at the end for the backup).
+1. Type: *Someone from customer care promised a refund. I sent seven thousand rupees, then five thousand more.*
+2. Add `data/receipts/in_passbook.png` and `data/receipts/other_app.png`, then press **Prepare my papers**.
+3. Scroll down and add `data/receipts/bank_letter.png` as the reply. Watch the agent work.
 
-## Is the AI any good? Evals
+The sample receipts are dated 16 December 2026, so the insurer's time limit shows as passed. `python scripts/make_receipts.py` makes fresh ones (it needs Chrome).
 
-`python -m evals.run` runs 32 tasks: 12 stories in Tamil, Hindi and English, 9 letters, 3 screenshots and 8 agent cases. Each answer is graded by plain code, with yes or no checks: right amounts, nothing made up, the written account keeps to its placeholders, the quote is really in the letter, every open route is prepared, nothing sent without a yes. See `evals/README.md`.
+**With live AI:** copy `.env.example` to `.env`, add a [Sarvam](https://www.sarvam.ai/) key and run `python -m golden_hour`.
 
-- Without `--ai live` it uses the reference answers. That proves the tasks and graders, and runs in CI on every push.
-- `python -m evals.run --ai live --yes` asks Sarvam, 3 tries per task, and reports how many tasks pass all 3. Without `--yes` it only shows the cost (about ₹14).
+**In Docker:** `docker build -t golden-hour .`, then `docker run -p 8017:8017 golden-hour --offline`.
 
-## Watching it run
+## The main decisions
 
-Every AI call writes one row to a call log: the job, model, prompt version, time taken, tokens, error reason and a code check of the answer, with the case as a hash. Never the story, a letter, an image or an answer. Field names follow OpenTelemetry's GenAI conventions, so the same rows can go to Langfuse or another tool later. `/health` shows speed, traffic, errors, agent runs in progress and AI cost per case, and flags anything that needs a person. It opens only on the server itself; elsewhere, such as in a container, set `GOLDEN_HOUR_HEALTH_TOKEN` and open `/health#token=…`.
+| Decision | Why | What it costs |
+|---|---|---|
+| Fixed workflow for the first papers, agent only for replies | The first steps are always the same. Replies come in any order. | Two styles of code to understand |
+| The AI may not write a number | One wrong digit can sink a complaint | Some good AI text is thrown away for a standard text |
+| Code offers the menu, AI picks from it | A bad pick cannot skip a check or leave out a route | Each new step needs code |
+| LangGraph for the pause, our own table for the case | Pausing for days is hard to get right, and one true copy cannot disagree with itself | One more library |
+| One app and one SQLite file | Nothing to set up for one person and one server | A second server needs PostgreSQL |
 
-When the server starts, it finishes any agent run that a stop cut short. A case can be opened again from its link (`#case=…`). That is for the demo only: anyone with the link can open the case, until there is a login.
+Each one is explained, with the options I turned down, in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#the-decisions).
+
+## How it is checked
+
+```bash
+python -m pytest                              # 185 tests, no key or network
+python -m evals.run --ai fake --trials 1      # 32 AI tasks with the reference answers, free
+python -m evals.run --ai live                 # shows what a live run would cost, sends nothing
+```
+
+- **Tests check the code.** One makes 240 agent runs with random choices and fails if any open route is left out.
+- **Evals check the AI**: 12 stories, 9 letters, 3 screenshots and 8 agent cases, all graded by plain code. A live task counts only if it passes 3 times out of 3. See [evals/README.md](evals/README.md).
+- **There are no live scores yet.** The AI account ran out of credit. The reference answers prove that the tasks and graders work. They say nothing about how good the AI is.
+- **Every push** runs the tests, the evals with reference answers, and a container that must start and answer.
+
+`/health` shows speed, errors, agent runs and AI cost per case. The call log behind it never stores a story, a letter or an answer.
 
 ## What is real and what is mocked
 
 | Real | Mocked |
 |---|---|
-| Speech, story, screenshot and letter reading, writing, and the agent's choice of steps (Sarvam `saaras:v4`, `sarvam-105b`, Document AI) | Payment history, policy and receipts (synthetic) |
-| Rules, matching, guard, audit log | Frozen-money status, claim status and "day 20" (`golden_hour/mockcase.py`); buying cover; filing with 1930, NCRP, bank or insurer |
+| Reading speech, stories, screenshots and letters, writing the account, and choosing steps, with Sarvam (`saaras:v4`, `sarvam-105b`, Document AI) | Payment history, insurance policy and receipts |
+| Matching, rules, guard, audit log, agent, approvals | Money on hold, claim status, "day 20", buying cover |
+| Every rule value and official portal address, each checked at its source | Filing with 1930, the portal, the bank or the insurer |
 
-Rules and their sources are in `golden_hour/rules/rules.yaml`. The RBI values come from RBI's own text ([RBI/2026-27/167](https://www.rbi.org.in/Scripts/BS_CircularIndexDisplay.aspx?Id=13543), paragraphs 4(15A), 76G to 76U and Annex II(1)). Not settled: whether the scheme covers a payment the victim was tricked into, without a threat or a stolen OTP. The app says "not clear" there.
+An earlier version of the agent ran with live AI; that is the screen in the [one-page pitch](docs/pitch/golden-hour-pitch.pdf). The LangGraph version here has run only with the offline rules and the reference answers.
 
-Not built yet: a login, waking the agent on a deadline (today it wakes only when the user adds a reply), and live eval scores: the AI account is out of credit.
+Every rule value has its source, paragraph and date in [`rules.yaml`](golden_hour/rules/rules.yaml). One point is open: whether [RBI's compensation scheme](https://www.rbi.org.in/Scripts/BS_CircularIndexDisplay.aspx?Id=13543), which starts on 1 January 2027, covers a payment the victim was tricked into making. The app says "not clear" there. This is not legal advice.
 
-Design: `docs/2026-12-16-scam-help-desk-design.md`. System design study guide: `docs/study/system-design.html` (open it in a browser). Independent hackathon entry, not a Paytm or HDFC ERGO product.
+## Not built yet
+
+- A login. Today anyone with a case link can open the case, so do not put real data in it.
+- Encryption, and a rule for deleting old cases.
+- Waking the agent when a deadline is near. It wakes only when you add a reply.
+- Live eval scores, a second AI provider and a cost limit per case.
+
+## Where to look
+
+| Path | What is there |
+|---|---|
+| [`golden_hour/pipeline.py`](golden_hour/pipeline.py) | The fixed workflow. Start here. |
+| [`golden_hour/guard.py`](golden_hour/guard.py) | Under 30 lines that stop the AI from writing numbers |
+| [`golden_hour/agent.py`](golden_hour/agent.py), [`flow.py`](golden_hour/flow.py) | The agent's rules, and the LangGraph graph that runs them |
+| [`golden_hour/matching.py`](golden_hour/matching.py), [`rules/`](golden_hour/rules) | Which payments count, and what the law and the policy say |
+| [`golden_hour/adapters/`](golden_hour/adapters) | Sarvam, the offline rules, the test fake and the call log |
+| [`evals/`](evals), [`tests/`](tests) | The checks |
+
+## Similar projects
+
+[Kavach](https://github.com/ashusnapx/hackathon), [Fraud First Aid](https://github.com/kinnuworks/fraud-first-aid) and [Saathi 1930](https://github.com/JayanthMalladi/saathi-1930) also turn a victim's story into complaints. Golden Hour focuses on what comes later: the replies, the money on hold and the insurance claim.
+
+## Licence
+
+[MIT](LICENSE). An independent project, not a Paytm, HDFC ERGO or Sarvam product. **If you have just lost money, call 1930 now.**

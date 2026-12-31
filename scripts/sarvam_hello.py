@@ -1,4 +1,4 @@
-"""One Sarvam chat call. Run: python sarvam_hello.py"""
+"""One Sarvam chat call. Run: python scripts/sarvam_hello.py"""
 import os
 import sys
 
